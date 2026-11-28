@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  /* =========================================================
+     1. VERDANT HORIZON (Green Grimoire + Sage/Spruce Persona)
+     ========================================================= */
+  --color-verdant-abyss: #132426;      /* Deep spruce overcoat & dark foliage */
+  --color-verdant-spruce: #3D5C5F;     /* Midground spruce & grimoire base */
+  --color-verdant-sage: #4E8B7C;       /* Celadon jade dress & emerald accents */
+  --color-verdant-hijab: #8AA39F;      /* Dusty sage hijab / soft UI borders */
+  --color-verdant-gold: #E2BA6F;       /* Antique gold filigree & trim */
+  --color-verdant-starlight: #F6E28C;  /* Pale starlight gold highlights */
+  --color-verdant-parchment: #F4EFE6;  /* Open book ivory pages / light text */
+  --color-verdant-mist: #CCDCF2;       /* Glacial mist / soft highlights */
+
+  /* =========================================================
+     2. TEYVAT / FLOATING ISLAND WORLD (Stage 2 World Map)
+     ========================================================= */
+  --color-world-sky: #5BD5EB;          /* Sunlit cyan sky & waypoint glow */
+  --color-world-mist: #76D7EA;         /* Translucent valley & waterfall mist */
+  --color-world-meadow: #E2BA6F;       /* Sunlit lime-gold grass */
+  --color-world-distant: #8FA0B8;      /* Far horizon Celestia silhouettes */
+  --color-world-dialogue: #0B1A30;     /* Dark night-blue dialogue box base */
+  --color-world-dialogue-border: #D5A45F; /* Sharp gold dialogue border */
+}
