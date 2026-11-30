@@ -1,9 +1,23 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Klaristha";
+  src: url("/fonts/Klaristha.otf") format("opentype"),
+    url("/fonts/Klaristha.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  font-feature-settings: "swsh" 1, "salt" 1, "calt" 1, "liga" 1, "dlig" 1;
+}
+
 @theme {
   /* =========================================================
      1. VERDANT HORIZON (Green Grimoire + Sage/Spruce Persona)
      ========================================================= */
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Klaristha", "Cinzel Decorative", "Cormorant Garamond", Georgia, serif;
+
   --color-verdant-abyss: #132426;      /* Deep spruce overcoat & dark foliage */
   --color-verdant-spruce: #3D5C5F;     /* Midground spruce & grimoire base */
   --color-verdant-sage: #4E8B7C;       /* Celadon jade dress & emerald accents */
@@ -22,4 +36,49 @@
   --color-world-distant: #8FA0B8;      /* Far horizon Celestia silhouettes */
   --color-world-dialogue: #0B1A30;     /* Dark night-blue dialogue box base */
   --color-world-dialogue-border: #D5A45F; /* Sharp gold dialogue border */
+
+  /* Dialogue box text overlay, centered inside the night-blue panel of
+     Dialogue-box(desktop).svg (viewBox 1337x517: panel x 104-1336,
+     y 288-455 = 55.7% - 88.1%; crest tab ends at y 303). The 56%/8% vertical
+     insets center the content at ~71% of the box height — the panel's middle —
+     with the pb clearing the crest above and the gold triangle below. */
+  --dialogue-top: 56%;
+  --dialogue-right: 10%;
+  --dialogue-bottom: 8%;
+  --dialogue-left: 10%;
+
+  /* Dialogue box vertical offset from the bottom of the stage.
+     Defaults mirror bottom-10 / sm:bottom-14 / md:bottom-16. */
+  --box-bottom: 2.5rem;
+}
+
+/* Dialogue box is lifted off the bottom edge; these mirror bottom-14 / bottom-16. */
+@media (min-width: 640px) {
+  :root {
+    --box-bottom: 3.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --box-bottom: 4rem;
+  }
+}
+
+/* On phones the painted panel is only ~13% of the box width in height. Shift
+   the centered overlay down slightly and widen it so two lines of 14px text
+   fit inside the panel without clipping. */
+@media (max-width: 639px) {
+  :root {
+    --dialogue-top: 54%;
+    --dialogue-right: 8%;
+    --dialogue-bottom: 4%;
+    --dialogue-left: 8%;
+  }
+}
+
+/* Klaristha-inspired ornate display font (swash features; falls back to Cinzel Decorative) */
+.font-klaristha {
+  font-family: var(--font-display);
+  font-feature-settings: "swsh" 1, "salt" 1, "calt" 1, "liga" 1, "dlig" 1;
 }
