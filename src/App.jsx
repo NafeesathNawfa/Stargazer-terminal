@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import OpeningScreen from './components/OpeningScreen'
 import PersonaStage from './components/PersonaStage'
+import WorldMap from './components/WorldMap'
 import video from './assets/video.mp4'
 
 function App() {
@@ -8,11 +9,9 @@ function App() {
 
   const handleOpeningStart = () => setStage('persona')
 
-  const handleSequenceComplete = () => {
-    // TODO: Reveal the 2.5D Floating Island World Map here, right after the persona intro.
-    console.log('Persona intro complete')
-    setStage('worldMap')
-  }
+  const handleSequenceComplete = () => setStage('worldMap')
+
+  const handleReplayIntro = () => setStage('persona')
 
   return (
     <>
@@ -33,7 +32,7 @@ function App() {
         </>
       )}
 
-      {/* Persona stage: clean gradient backdrop, no video, above nothing but itself */}
+      {/* Persona stage: full-scene artwork backdrop, no video, above nothing but itself */}
       {stage === 'persona' && (
         <div className="relative z-10 w-screen h-screen">
           <PersonaStage key="persona-stage" onComplete={handleSequenceComplete} />
@@ -41,9 +40,7 @@ function App() {
       )}
 
       {stage === 'worldMap' && (
-        <div className="relative z-10 w-screen h-screen overflow-hidden bg-verdant-abyss">
-          {/* TODO: Reveal the 2.5D Floating Island World Map here */}
-        </div>
+        <WorldMap key="world-map" onReplayIntro={handleReplayIntro} />
       )}
     </>
   )
