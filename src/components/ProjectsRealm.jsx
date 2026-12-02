@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { PROJECTS, REALMS } from '../data/portfolioData'
-import compassWatermark from '../assets/designs/compass.jpeg'
+import projectsBg from '../assets/Projects/bg-project.jpeg'
 import ProjectDetailModal from './ProjectDetailModal'
 import RealmHud from './RealmHud'
 
-const DISPLAY_PROJECTS = PROJECTS.slice(0, 3)
+const LERP_FACTOR = 0.14
+const DRAG_THRESHOLD = 6
+const DETENT_DELAY = 180
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
 function WingedDiamondCrest({ selected, positionClass }) {
   return (
@@ -37,25 +41,28 @@ function BottomDiamondAnchor({ selected }) {
   )
 }
 
-function ProjectCapsule({ project, index, selected, onSelect, onInspect }) {
+function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
   return (
     <motion.article
+      ref={cardRef}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut', delay: index * 0.08 }}
-      className={`relative flex ${selected ? 'z-10 md:scale-105' : 'md:scale-95'}`}
+      transition={{ duration: 0.4, ease: 'easeOut', delay: Math.min(index, 5) * 0.06 }}
+      className={`relative flex w-[270px] shrink-0 sm:w-[290px] h-[min(62vh,460px)] ${
+        selected ? 'z-10 md:scale-105' : 'md:scale-95'
+      }`}
     >
       <button
         type="button"
-        onClick={() => (selected ? onInspect(project) : onSelect(index))}
-        aria-label={selected ? `Inspect ${project.title}` : `Select ${project.title}`}
+        onClick={() => onCardClick(index, project)}
+        aria-label={selected ? `Inspect ${project.title}` : `Center ${project.title}`}
         className="group relative flex w-full cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
       >
         <WingedDiamondCrest selected={selected} positionClass="-top-1" />
 
         {/* Outer triple-layered capsule shell - glow lives here, not on article */}
         <div
-          className={`boon-shell relative flex w-full max-w-[300px] mx-auto flex-1 flex-col rounded-full bg-[#0B1A30] p-2.5 transition-all duration-300 ${
+          className={`boon-shell relative flex h-full w-full max-w-[300px] mx-auto flex-1 flex-col overflow-hidden rounded-full bg-[#0B1A30] p-2.5 transition-all duration-300 ${
             selected
               ? 'border-2 border-[#F6E28C] ring-2 ring-[#E2BA6F]/80 shadow-[0_0_42px_rgba(246,226,140,0.34),0_0_80px_rgba(226,186,111,0.16),0_18px_40px_rgba(11,26,48,0.75)]'
               : 'border border-[#E2BA6F]/45 ring-1 ring-[#E2BA6F]/25 shadow-xl'
@@ -101,14 +108,18 @@ function ProjectCapsule({ project, index, selected, onSelect, onInspect }) {
 
           {/* Lower summary panel */}
           <div
-            className={`flex flex-1 flex-col items-center justify-between gap-4 rounded-b-full bg-[#0B1A30]/90 px-6 pb-6 pt-8 text-center border ${
+            className={`flex min-h-0 flex-1 flex-col items-center justify-between gap-3 rounded-b-full bg-[#0B1A30]/90 px-5 pb-5 pt-5 text-center border ${
               selected ? 'border-[#F6E28C]/75' : 'border-[#E2BA6F]/45'
             }`}
           >
-            <p className="text-[13px] leading-[18px] text-[#F4EFE6]">
-              {project.shortSummary}
-            </p>
-            <span className="rounded-full border border-[#E2BA6F] bg-[#0B1A30] px-3 py-1 text-[11px] uppercase tracking-widest text-[#F6E28C]">
+            <p className="line-clamp-4 text-[12.5px] leading-[17px] text-[#F4EFE6]">{project.shortSummary}</p>
+            <span
+              className={`transition-all duration-300 ${
+                selected
+                  ? 'px-3.5 py-1 rounded-full bg-gradient-to-r from-[#F6E28C] via-[#E2BA6F] to-[#F6E28C] text-[#132426] font-bold text-[11px] tracking-[0.16em] uppercase border border-[#F4EFE6] shadow-[0_0_16px_rgba(246,226,140,0.55)]'
+                  : 'px-3.5 py-1 rounded-full bg-[#132426] text-[#5BD5EB] font-semibold text-[11px] tracking-[0.16em] uppercase border border-[#5BD5EB]/70 shadow-[0_0_12px_rgba(91,213,235,0.25)]'
+              }`}
+            >
               {project.category}
             </span>
           </div>
@@ -123,42 +134,233 @@ function ProjectCapsule({ project, index, selected, onSelect, onInspect }) {
 export default function ProjectsRealm({ realm, onNavigate }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [inspectedProject, setInspectedProject] = useState(null)
+  const trackRef = useRef(null)
+  const cardRefs = useRef([])
+  const progressRef = useRef(null)
+  const targetScrollRef = useRef(0)
+  const currentScrollRef = useRef(0)
+  const pointerStartRef = useRef(null)
+  const dragMovedRef = useRef(false)
+  const isDraggingRef = useRef(false)
+  const idleTimerRef = useRef(0)
+  const lastProgressRef = useRef(-1)
 
   const nextRealm = REALMS[(REALMS.indexOf(realm) + 1) % REALMS.length]
-  const activeProject = DISPLAY_PROJECTS[selectedIndex] ?? DISPLAY_PROJECTS[0]
 
-  const openInspect = (project) => setInspectedProject(project)
+  const getMaxScroll = useCallback(() => {
+    const track = trackRef.current
+    return track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0
+  }, [])
+
+  const getCardCenterScroll = useCallback(
+    (index) => {
+      const track = trackRef.current
+      const card = cardRefs.current[index]
+      if (!track || !card) return 0
+      return clamp(card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, 0, getMaxScroll())
+    },
+    [getMaxScroll],
+  )
+
+  const getClosestIndex = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return 0
+
+    const trackCenter = track.scrollLeft + track.clientWidth / 2
+    let closest = 0
+    let minDistance = Number.POSITIVE_INFINITY
+
+    cardRefs.current.forEach((card, index) => {
+      if (!card) return
+      const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - trackCenter)
+      if (distance < minDistance) {
+        minDistance = distance
+        closest = index
+      }
+    })
+
+    return closest
+  }, [])
+
+  const scheduleDetent = useCallback(() => {
+    window.clearTimeout(idleTimerRef.current)
+    idleTimerRef.current = window.setTimeout(() => {
+      if (pointerStartRef.current || isDraggingRef.current) return
+      targetScrollRef.current = getCardCenterScroll(getClosestIndex())
+    }, DETENT_DELAY)
+  }, [getCardCenterScroll, getClosestIndex])
+
+  // Single rAF lerp loop: interpolates scroll position, updates the top
+  // progress bar and keeps the centered card highlighted.
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return undefined
+
+    currentScrollRef.current = track.scrollLeft
+    targetScrollRef.current = track.scrollLeft
+
+    let frame = 0
+
+    const tick = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
+      const target = clamp(targetScrollRef.current, 0, maxScroll)
+      const current = currentScrollRef.current
+      const next = Math.abs(target - current) < 0.5 ? target : current + (target - current) * LERP_FACTOR
+
+      currentScrollRef.current = next
+      if (Math.abs(track.scrollLeft - next) > 0.5) {
+        track.scrollLeft = next
+      }
+
+      const trackCenter = next + track.clientWidth / 2
+      let closest = 0
+      let minDistance = Number.POSITIVE_INFINITY
+
+      cardRefs.current.forEach((card, index) => {
+        if (!card) return
+        const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - trackCenter)
+        if (distance < minDistance) {
+          minDistance = distance
+          closest = index
+        }
+      })
+
+      setSelectedIndex((previous) => (previous === closest ? previous : closest))
+
+      if (progressRef.current) {
+        const percent = maxScroll > 0 ? clamp((next / maxScroll) * 100, 2, 100) : 100
+        if (Math.abs(percent - lastProgressRef.current) > 0.1) {
+          lastProgressRef.current = percent
+          progressRef.current.style.width = `${percent}%`
+        }
+      }
+
+      frame = requestAnimationFrame(tick)
+    }
+
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  // Non-passive wheel listener so vertical wheel input glides the track.
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return undefined
+
+    const handleWheel = (event) => {
+      event.preventDefault()
+      window.clearTimeout(idleTimerRef.current)
+      targetScrollRef.current = clamp(
+        targetScrollRef.current + event.deltaY + event.deltaX,
+        0,
+        getMaxScroll(),
+      )
+      scheduleDetent()
+    }
+
+    track.addEventListener('wheel', handleWheel, { passive: false })
+    return () => track.removeEventListener('wheel', handleWheel)
+  }, [getMaxScroll, scheduleDetent])
+
+  // Window-level drag tracking keeps clicks intact (no pointer capture) while
+  // still allowing pointer drags that travel outside the track.
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      const start = pointerStartRef.current
+      if (!start) return
+
+      const deltaX = event.clientX - start.x
+      if (!dragMovedRef.current && Math.abs(deltaX) < DRAG_THRESHOLD) return
+
+      dragMovedRef.current = true
+      isDraggingRef.current = true
+      targetScrollRef.current = clamp(start.scroll - deltaX, 0, getMaxScroll())
+    }
+
+    const handlePointerUp = () => {
+      if (!pointerStartRef.current) return
+      pointerStartRef.current = null
+
+      if (isDraggingRef.current) {
+        isDraggingRef.current = false
+        scheduleDetent()
+      }
+    }
+
+    window.addEventListener('pointermove', handlePointerMove)
+    window.addEventListener('pointerup', handlePointerUp)
+    window.addEventListener('pointercancel', handlePointerUp)
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerup', handlePointerUp)
+      window.removeEventListener('pointercancel', handlePointerUp)
+      window.clearTimeout(idleTimerRef.current)
+    }
+  }, [getMaxScroll, scheduleDetent])
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    pointerStartRef.current = { x: event.clientX, scroll: targetScrollRef.current }
+    dragMovedRef.current = false
+    window.clearTimeout(idleTimerRef.current)
+  }
+
+  const handleClickCapture = (event) => {
+    if (!dragMovedRef.current) return
+    event.preventDefault()
+    event.stopPropagation()
+    dragMovedRef.current = false
+  }
+
+  const handleCardClick = (index, project) => {
+    if (dragMovedRef.current) return
+
+    if (index === selectedIndex) {
+      setInspectedProject(project)
+      return
+    }
+
+    targetScrollRef.current = getCardCenterScroll(index)
+    scheduleDetent()
+  }
+
+  const handleProgressClick = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (rect.width <= 0) return
+    const ratio = clamp((event.clientX - rect.left) / rect.width, 0, 1)
+    const index = Math.round(ratio * (PROJECTS.length - 1))
+    targetScrollRef.current = getCardCenterScroll(index)
+    scheduleDetent()
+  }
 
   return (
-    <div
-      className="absolute inset-0 overflow-y-auto overflow-x-hidden bg-[#0B1A30]"
-      style={{
-        backgroundImage:
-          'radial-gradient(circle at 50% 42%, rgba(19, 36, 38, 0.92) 0%, rgba(11, 26, 48, 0.98) 65%, #0B1A30 100%)',
-      }}
-    >
+    <div className="relative w-screen h-screen overflow-hidden flex flex-col justify-between select-none bg-[#0B1A30]">
+      {/* Softly blurred nocturnal artwork backdrop */}
+      <img
+        src={projectsBg}
+        alt=""
+        aria-hidden="true"
+        className="fixed inset-0 z-0 h-full w-full scale-[1.02] object-cover blur-[1.5px] pointer-events-none select-none"
+      />
+      <div aria-hidden="true" className="fixed inset-0 z-0 bg-[#0B1A30]/55 pointer-events-none" />
+
+      {/* Astral spotlight behind the centered capsule */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[1] h-[78vh] bg-[radial-gradient(ellipse_34%_65%_at_50%_46%,rgba(91,213,235,0.16)_0%,rgba(246,226,140,0.08)_45%,transparent_75%)]"
+      />
+
       {/* Subtle starlight dust */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-40"
+        className="pointer-events-none absolute inset-0 z-0 opacity-40"
         style={{
           backgroundImage:
             'radial-gradient(circle at 12% 18%, rgba(246,226,140,0.35) 0 1px, transparent 1px), radial-gradient(circle at 78% 22%, rgba(91,213,235,0.25) 0 1px, transparent 1px), radial-gradient(circle at 32% 72%, rgba(246,226,140,0.22) 0 1px, transparent 1px), radial-gradient(circle at 86% 68%, rgba(246,226,140,0.28) 0 1px, transparent 1px)',
           backgroundSize: '100% 100%',
         }}
       />
-
-      {/* Centered compass watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center"
-      >
-        <img
-          src={compassWatermark}
-          alt=""
-          className="h-auto w-[min(82vw,660px)] object-contain opacity-20 mix-blend-lighten [mask-image:radial-gradient(circle,black_55%,transparent_78%)]"
-        />
-      </div>
 
       <RealmHud
         realm={realm}
@@ -167,28 +369,42 @@ export default function ProjectsRealm({ realm, onNavigate }) {
         onNext={() => onNavigate(nextRealm.id)}
       />
 
-      <div className="relative z-10 mx-auto flex min-h-full max-w-5xl flex-col px-6 pb-12 pt-28 sm:px-8 sm:pt-32">
-        <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-3 lg:gap-10">
-          {DISPLAY_PROJECTS.map((project, index) => (
+      {/* Top progress scrubber */}
+      <div className="relative z-20 flex shrink-0 justify-center pt-20 sm:pt-24">
+        <button
+          type="button"
+          onClick={handleProgressClick}
+          aria-label="Scroll through projects"
+          className="w-56 sm:w-72 mx-auto mt-2 mb-1 z-20 h-1.5 rounded-full bg-[#F4EFE6]/15 border border-[#E2BA6F]/35 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
+        >
+          <span
+            ref={progressRef}
+            className="block h-full rounded-full bg-gradient-to-r from-[#E2BA6F] via-[#F6E28C] to-[#5BD5EB]"
+            style={{ width: '0%' }}
+          />
+        </button>
+      </div>
+
+      {/* Capsule stage */}
+      <div className="relative z-10 flex min-h-0 flex-1 items-center">
+        <div
+          ref={trackRef}
+          onPointerDown={handlePointerDown}
+          onClickCapture={handleClickCapture}
+          className="relative flex flex-nowrap items-center gap-6 overflow-x-auto overflow-y-hidden px-[calc(50vw-135px)] py-2 touch-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-[calc(50vw-145px)] cursor-grab active:cursor-grabbing"
+        >
+          {PROJECTS.map((project, index) => (
             <ProjectCapsule
               key={project.id}
               project={project}
               index={index}
               selected={selectedIndex === index}
-              onSelect={setSelectedIndex}
-              onInspect={openInspect}
+              onCardClick={handleCardClick}
+              cardRef={(el) => {
+                cardRefs.current[index] = el
+              }}
             />
           ))}
-        </div>
-
-        <div className="mt-12 flex justify-center pb-4">
-          <button
-            type="button"
-            onClick={() => activeProject && openInspect(activeProject)}
-            className="cursor-pointer rounded-full border-2 border-[#E2BA6F] bg-[#F4EFE6] px-8 py-3 font-serif text-xl font-bold text-[#132426] shadow-xl ring-1 ring-[#F6E28C]/60 transition hover:bg-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
-          >
-            ✦ Inspect Selected Project
-          </button>
         </div>
       </div>
 
@@ -197,7 +413,7 @@ export default function ProjectsRealm({ realm, onNavigate }) {
           <ProjectDetailModal
             key={inspectedProject.id}
             project={inspectedProject}
-            projects={DISPLAY_PROJECTS}
+            projects={PROJECTS}
             onSelectProject={setInspectedProject}
             onClose={() => setInspectedProject(null)}
           />

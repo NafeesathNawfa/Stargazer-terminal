@@ -3,20 +3,67 @@
 // Four floating islands = four portfolio realms. The sky map pairs each
 // island with one realm below; realm order here is travel order (1 -> 4).
 
-import careConnect1 from '../assets/Projects/CareConnect/od-1.webp'
-import careConnect2 from '../assets/Projects/CareConnect/od-2.webp'
-import careConnect3 from '../assets/Projects/CareConnect/od-3.webp'
-import careConnect4 from '../assets/Projects/CareConnect/od-4.webp'
-import driftCheck1 from '../assets/Projects/VIT/cc-1.webp'
-import driftCheck2 from '../assets/Projects/VIT/cc-2.webp'
-import driftCheck3 from '../assets/Projects/VIT/cc-3.webp'
-import eWaste1 from '../assets/Projects/Second-life/2life.webp'
-import eWaste2 from '../assets/Projects/Second-life/2nd_life.webp'
+// Images are globbed from each asset folder below, so dropping a new file in
+// (or removing one) publishes automatically, in natural filename order.
+const naturalCompare = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+
+const loadImages = (modules) =>
+  Object.entries(modules)
+    .sort(([a], [b]) => naturalCompare(a, b))
+    .map(([, src]) => src)
+
+const SPIRITED_ACRES_IMAGES = loadImages(
+  import.meta.glob('../assets/Projects/Spirited-Acres/*.{png,jpg,jpeg,webp}', {
+    eager: true,
+    import: 'default',
+  }),
+)
+
+const CARE_CONNECT_IMAGES = loadImages(
+  import.meta.glob('../assets/Projects/CareConnect/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+)
+
+const DRIFT_CHECK_IMAGES = loadImages(
+  import.meta.glob('../assets/Projects/VIT/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+)
+
+const E_WASTE_IMAGES = loadImages(
+  import.meta.glob('../assets/Projects/Second-life/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+)
+
+// Both UI screenshots belong to the single "Whisk & Wonder" dossier card.
+const BAKERY_IMAGES = loadImages(
+  import.meta.glob('../assets/Projects/UI/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+)
 
 export const PROJECTS = [
   {
-    id: 'careconnect',
+    id: 'spirited-acres',
     chronicleCode: 'ARC-01',
+    title: 'Spirited-Acres',
+    subtitle: '2D farming game, Godot 4',
+    ribbon: 'Game Development · In progress',
+    category: 'GODOT 4 • GDSCRIPT',
+    shortSummary:
+      'A 2D farming game built in Godot 4 covering the core loop of planting, growing, and harvesting crops.',
+    summary: 'A 2D farming game built in Godot 4. It covers the core loop of planting, growing, and harvesting crops.',
+    myRole: 'Solo Game Developer — Gameplay Loop, Tilemap Farming & Systems',
+    highlight: 'Covers the core gameplay loop of planting, growing, and harvesting crops in Godot 4.',
+    ribbonLabel: 'Role & Core Gameplay',
+    specs: [
+      { label: 'Engine & Language', value: 'Godot 4 & GDScript' },
+      { label: 'Core Gameplay Loop', value: 'Planting, Growing & Harvesting Crops' },
+      { label: 'Project Status', value: 'In Progress • 2D Farming Game' },
+    ],
+    techStack: ['Godot 4', 'GDScript'],
+    images: SPIRITED_ACRES_IMAGES,
+    repoUrl: 'https://github.com/NafeesathNawfa/Spirited-Acres',
+    liveUrl: null,
+    showSeal: true,
+  },
+  {
+    id: 'careconnect',
+    chronicleCode: 'ARC-02',
     title: 'CareConnect',
     subtitle: 'Java and DBMS course project',
     ribbon: 'Web and Software · Team project',
@@ -45,13 +92,14 @@ export const PROJECTS = [
       },
     ],
     techStack: ['Java', 'Swing', 'JDBC', 'MySQL 8'],
-    images: [careConnect1, careConnect2, careConnect3, careConnect4],
+    images: CARE_CONNECT_IMAGES,
     repoUrl: 'https://github.com/NafeesathNawfa/CareConnect',
     liveUrl: null,
+    showSeal: true,
   },
   {
     id: 'driftcheck',
-    chronicleCode: 'ARC-02',
+    chronicleCode: 'ARC-03',
     title: 'DriftCheck',
     subtitle: 'VIT Hackathon',
     ribbon: 'Web and Software · Hackathon project',
@@ -80,13 +128,14 @@ export const PROJECTS = [
       },
     ],
     techStack: ['React', 'Recharts'],
-    images: [driftCheck1, driftCheck2, driftCheck3],
+    images: DRIFT_CHECK_IMAGES,
     repoUrl: 'https://github.com/NafeesathNawfa/DriftCheck-VIT',
     liveUrl: null,
+    showSeal: true,
   },
   {
     id: 'ewaste-reuse',
-    chronicleCode: 'ARC-03',
+    chronicleCode: 'ARC-04',
     title: 'E-Waste Reuse Platform',
     subtitle: 'Hackathon Project • Top 15 of ~2,000 Teams',
     ribbon: 'Web and Software · Hackathon project',
@@ -113,9 +162,45 @@ export const PROJECTS = [
       },
     ],
     techStack: ['React', 'Node.js'],
-    images: [eWaste1, eWaste2],
+    images: E_WASTE_IMAGES,
     repoUrl: 'https://github.com/NafeesathNawfa/cookies-and-code',
     liveUrl: null,
+    showSeal: true,
+  },
+  {
+    id: 'whisk-and-wonder',
+    chronicleCode: 'ARC-05',
+    title: 'Whisk & Wonder',
+    subtitle: 'Online booking app for working professionals and young adults',
+    ribbon: 'UI/UX Design · Course project (solo)',
+    category: 'FIGMA • UI/UX DESIGN',
+    shortSummary:
+      'UI/UX design for an online booking app crafted for working professionals and young adults who want a simple, quick booking flow.',
+    summary:
+      'A UI/UX design for an online booking app for working professionals and young adults who prefer to book online. The goal was to keep the booking process simple and quick for people with busy schedules.',
+    myRole: 'Solo designer, responsible for research, user flow, layout, and visual design.',
+    highlight:
+      'Simplified each screen to essentials, mapped the end-to-end booking flow, and tested CTA placement and color hierarchy (Dribbble & Pinterest used for reference only).',
+    ribbonLabel: 'Role & Design Process',
+    specs: [
+      {
+        label: 'My Role',
+        value: 'Solo Designer: Research, User Flow, Layout & Visual Design',
+      },
+      {
+        label: 'Process & Flow',
+        value: 'User Research, Screen Simplification & End-to-End Booking Flow',
+      },
+      {
+        label: 'CTA & Visuals',
+        value: 'CTA Placement & Focused Color Scheme (Dribbble & Pinterest Reference)',
+      },
+    ],
+    techStack: ['Figma', 'UI/UX Design', 'User Flow'],
+    images: BAKERY_IMAGES,
+    repoUrl: null,
+    liveUrl: null,
+    showSeal: false,
   },
 ]
 
