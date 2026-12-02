@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react'
 import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
 } from 'motion/react'
-import WORLD_PROJECTS, { PROJECT_BY_ISLAND } from '../data/projects'
-import ProjectModal from './ProjectModal'
+import { REALMS } from '../data/portfolioData'
+import CloudTransition from './CloudTransition'
+import ProjectsRealm from './ProjectsRealm'
+import AboutRealm from './AboutRealm'
+import WorkshopsRealm from './WorkshopsRealm'
+import ConnectRealm from './ConnectRealm'
 import bgImage from '../assets/bg.png'
 import lastIsland from '../assets/islands/last-island.png'
 import midgroundIsland from '../assets/islands/midground.png'
 import foregroundIsland from '../assets/islands/Foreground.png'
 import frontIsland from '../assets/islands/Front island.png'
 import cloudSea from '../assets/clouds/clouds-2.png'
+import cloudsOne from '../assets/clouds/clouds-1.png'
 
 const SPRING_CONFIG = { stiffness: 60, damping: 20 }
-const CAMERA_TRANSITION = { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
-const OVERVIEW_CAMERA = { scale: 1, x: '0%', y: '0%' }
 
 // Screen-space fractions through the island pins: bottom-left overlook →
 // center-right waterfall → upper-left ruins → high center-right peak.
@@ -54,7 +56,7 @@ const STARLIGHT_MOTES = [
   { x: 70, y: 41, size: 6, color: '#F6E28C', delay: 0.6 },
   { x: 59, y: 35, size: 7, color: '#5BD5EB', delay: 1.1 },
   { x: 46, y: 30, size: 5, color: '#F6E28C', delay: 0.3 },
-  { x: 34, y: 25, size: 8, color: '#5BD5EB', delay: 1.5 },
+  { x: 34, y: 25, size: 8, color: '#F6E28C', delay: 1.5 },
   { x: 24, y: 20, size: 6, color: '#F6E28C', delay: 0.8 },
   { x: 30, y: 15, size: 5, color: '#5BD5EB', delay: 1.7 },
   { x: 43, y: 12, size: 7, color: '#F6E28C', delay: 0.5 },
@@ -69,6 +71,8 @@ const MOTE_DIAMOND = 'M 6 0 L 7.2 4.8 L 12 6 L 7.2 7.2 L 6 12 L 4.8 7.2 L 0 6 L 
  * ambient float/drift so a waypoint pin rides along with its island.
  */
 function ParallaxLayer({
+  realm,
+  onSelect,
   springX,
   springY,
   shift,
@@ -80,8 +84,6 @@ function ParallaxLayer({
   floatY,
   driftX,
   naturalHeight = false,
-  islandProject,
-  onSelect,
   isActive,
   children,
 }) {
@@ -107,7 +109,7 @@ function ParallaxLayer({
         ? { x: [driftX[0], driftX[1], driftX[0]] }
         : undefined
 
-  const isIsland = Boolean(islandProject)
+  const isIsland = Boolean(realm)
   const highlighted = isIsland && (isHovered || isActive)
 
   return (
@@ -154,22 +156,20 @@ function ParallaxLayer({
           />
         </motion.div>
 
-        {/* The whole island is touchable. Its inset keeps the transparent PNG
-            corners from capturing clicks meant for neighbouring islands. */}
         {isIsland && (
           <motion.button
             type="button"
-            aria-label={`Fly near ${islandProject.title}`}
-            onClick={() => onSelect?.(islandProject)}
+            aria-label={`Travel to the ${realm.name} realm`}
+            onClick={() => onSelect?.(realm.id)}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onFocus={() => setIsHovered(true)}
             onBlur={() => setIsHovered(false)}
             style={{
-              inset: islandProject.hitInset ?? '0%',
+              inset: realm.hitInset ?? '0%',
               transformOrigin: 'center center',
             }}
-            className="pointer-events-auto absolute z-10 cursor-pointer rounded-sm border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+            className="pointer-events-auto absolute z-10 cursor-pointer rounded-sm border-0 bg-transparent p-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
             whileHover={reducedMotion ? undefined : { scale: 1.03 }}
             whileTap={reducedMotion ? undefined : { scale: 0.99 }}
           />
@@ -181,10 +181,6 @@ function ParallaxLayer({
   )
 }
 
-/**
- * Anemo-cyan & starlight-gold wind stream: a blurred magic aura, streaming
- * current ribbons, twinkling diamonds, and a brighter glow on the active hop.
- */
 function SkyPaths({ reducedMotion, activeIndex }) {
   const activeSegment =
     activeIndex >= 0 && activeIndex < SKY_PATHS.length ? activeIndex : -1
@@ -330,20 +326,20 @@ function SkyPaths({ reducedMotion, activeIndex }) {
   )
 }
 
-function WaypointPin({ project, isActive, onSelect }) {
+function WaypointPin({ realm, isActive, onSelect }) {
   const reducedMotion = useReducedMotion()
   const [isOpen, setIsOpen] = useState(false)
 
-  if (!project) return null
+  if (!realm) return null
 
-  const gradientId = `waypoint-glow-${project.id}`
+  const gradientId = `waypoint-glow-${realm.id}`
 
   return (
     <div
       className="pointer-events-none absolute z-20"
       style={{
-        top: project.pinPos.top,
-        left: project.pinPos.left,
+        top: realm.pinPos.top,
+        left: realm.pinPos.left,
         transform: 'translate(-50%, -100%)',
         transformOrigin: 'bottom center',
       }}
@@ -352,36 +348,32 @@ function WaypointPin({ project, isActive, onSelect }) {
         type="button"
         aria-haspopup="dialog"
         aria-current={isActive ? 'location' : undefined}
-        aria-label={`Open ${project.title} project details`}
+        aria-label={`Travel to the ${realm.name} realm`}
         className="group pointer-events-auto relative flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
-        onClick={() => onSelect(project)}
+        onClick={() => onSelect(realm.id)}
       >
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              key="waypoint-pill"
-              className={`absolute bottom-full left-1/2 z-20 mb-3 w-max max-w-[250px] rounded-sm border bg-[#0B1A30]/90 px-4 py-2.5 text-center shadow-[0_12px_28px_rgba(0,0,0,0.55)] backdrop-blur-md ${
-                isActive ? 'border-[#F6E28C]' : 'border-[#E2BA6F]'
-              }`}
-              style={{ transformOrigin: 'bottom center' }}
-              initial={{ opacity: 0, y: 6, scale: 0.96, x: '-50%' }}
-              animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
-              exit={{ opacity: 0, y: 6, scale: 0.96, x: '-50%' }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-            >
-              <span className="block font-sans text-[9px] uppercase tracking-[0.28em] text-[#5BD5EB]">
-                {project.regionName}
-              </span>
-              <span className="mt-1 block font-serif text-sm leading-snug text-[#F4EFE6]">
-                {project.title}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className={`absolute bottom-full left-1/2 z-20 mb-3 w-max max-w-[250px] rounded-sm border bg-[#0B1A30]/90 px-4 py-2.5 text-center shadow-[0_12px_28px_rgba(0,0,0,0.55)] backdrop-blur-md ${
+              isActive ? 'border-[#F6E28C]' : 'border-[#E2BA6F]'
+            }`}
+            style={{ transformOrigin: 'bottom center' }}
+            initial={{ opacity: 0, y: 6, scale: 0.96, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          >
+            <span className="block font-sans text-[9px] uppercase tracking-[0.28em] text-[#5BD5EB]">
+              {realm.subtitle}
+            </span>
+            <span className="mt-1 block font-serif text-sm leading-snug text-[#F4EFE6]">
+              {realm.name}
+            </span>
+          </motion.div>
+        )}
 
         <motion.div
           animate={{ scale: isActive ? 1.12 : 1 }}
@@ -390,7 +382,7 @@ function WaypointPin({ project, isActive, onSelect }) {
         >
           <div
             style={{
-              transform: `scale(${project.pinScale})`,
+              transform: `scale(${realm.pinScale})`,
               transformOrigin: 'bottom center',
             }}
             className="transition-transform duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
@@ -487,68 +479,14 @@ function WaypointPin({ project, isActive, onSelect }) {
   )
 }
 
-function SkyCompass({ activeId, onSelect, onNext }) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[60] flex justify-center px-3 sm:bottom-6">
-      <nav
-        aria-label="Island navigation"
-        className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-[#E2BA6F]/60 bg-[#0B1A30]/85 px-2 py-1.5 shadow-[0_10px_32px_rgba(0,0,0,0.5)] backdrop-blur-md"
-      >
-        {WORLD_PROJECTS.map((project, index) => {
-          const isActive = project.id === activeId
-          return (
-            <div key={project.id} className="flex shrink-0 items-center">
-              <button
-                type="button"
-                onClick={() => onSelect(project)}
-                aria-label={`Travel to island ${index + 1}: ${project.stopLabel}`}
-                aria-current={isActive ? 'step' : undefined}
-                className={`flex items-center gap-1.5 rounded-full px-2 py-1 font-sans text-[10px] tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F6E28C] ${
-                  isActive ? 'bg-[#F6E28C]/15' : 'hover:bg-[#E2BA6F]/10'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 shrink-0 rotate-45 rounded-[1px] border transition-colors ${
-                    isActive
-                      ? 'border-[#F6E28C] bg-[#F6E28C] shadow-[0_0_8px_#5BD5EB]'
-                      : 'border-[#E2BA6F] bg-[#0B1A30]'
-                  }`}
-                />
-                <span
-                  className={`whitespace-nowrap ${isActive ? 'text-[#F6E28C]' : 'text-[#CCDCF2]/80'}`}
-                >
-                  <span className="text-[#E2BA6F]">{index + 1}</span>
-                  <span className="mx-1 text-[#E2BA6F]/50">•</span>
-                  <span className="hidden sm:inline">{project.stopLabel}</span>
-                  <span className="sm:hidden">{project.shortLabel}</span>
-                </span>
-              </button>
-              {index < WORLD_PROJECTS.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="mx-0.5 h-px w-3 shrink-0 bg-[#E2BA6F]/55 sm:w-5"
-                />
-              )}
-            </div>
-          )
-        })}
 
-        <button
-          type="button"
-          onClick={onNext}
-          className="ml-1 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2BA6F]/60 bg-[#E2BA6F]/10 px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.16em] text-[#F6E28C] transition-colors hover:bg-[#E2BA6F]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
-        >
-          Next Island <span aria-hidden="true">→</span>
-        </button>
-      </nav>
-    </div>
-  )
-}
 
 export default function WorldMap({ onReplayIntro }) {
   const reducedMotion = useReducedMotion()
-  const [selectedProject, setSelectedProject] = useState(null)
+  const [activeRealm, setActiveRealm] = useState('map')
+  const [pendingRealm, setPendingRealm] = useState(null)
+  const [isTransitioning, setIsTransitioning] = useState(false)
+  const [lastArrived, setLastArrived] = useState(REALMS[0].id)
 
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
@@ -581,215 +519,213 @@ export default function WorldMap({ onReplayIntro }) {
     }
   }, [mouseX, mouseY, reducedMotion])
 
-  const frontProject = PROJECT_BY_ISLAND['front-island']
-  const waterfallProject = PROJECT_BY_ISLAND['waterfall-island']
-  const ruinsProject = PROJECT_BY_ISLAND['ruins-island']
-  const distantProject = PROJECT_BY_ISLAND['distant-peak']
+  const realmById = (id) => REALMS.find((realm) => realm.id === id)
 
-  const currentIndex = selectedProject
-    ? WORLD_PROJECTS.findIndex((project) => project.id === selectedProject.id)
-    : -1
-
-  const stepProject = (direction) => {
-    setSelectedProject((current) => {
-      if (!current) {
-        return direction > 0
-          ? WORLD_PROJECTS[0]
-          : WORLD_PROJECTS[WORLD_PROJECTS.length - 1]
-      }
-
-      const index = WORLD_PROJECTS.findIndex(
-        (project) => project.id === current.id,
-      )
-      const nextIndex =
-        (index + direction + WORLD_PROJECTS.length) % WORLD_PROJECTS.length
-      return WORLD_PROJECTS[nextIndex]
-    })
+  const handleNavigate = (realmId) => {
+    if (isTransitioning) return
+    setPendingRealm(realmId)
+    setIsTransitioning(true)
   }
 
-  const cameraFocus = selectedProject?.focusTransform ?? OVERVIEW_CAMERA
-  const sharedLayerProps = { springX, springY, reducedMotion, onSelect: setSelectedProject }
+  const handleMidSwap = () => {
+    // Swap the scene behind the parting clouds at peak coverage.
+    setActiveRealm(pendingRealm)
+  }
+
+  const handleTransitionComplete = () => {
+    setIsTransitioning(false)
+    if (pendingRealm && pendingRealm !== 'map') {
+      setLastArrived(pendingRealm)
+    }
+    setPendingRealm(null)
+  }
+
+  const skyActiveIndex = REALMS.findIndex((realm) => realm.id === lastArrived)
+
+  const sharedLayerProps = {
+    springX,
+    springY,
+    reducedMotion,
+    onSelect: handleNavigate,
+  }
 
   return (
     <div className="relative h-screen w-screen select-none overflow-hidden bg-[#8CCDF2]">
-      <motion.div
-        className="absolute inset-0"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease: 'easeOut' }}
-      >
-        {/* Flying to an island zooms the whole sky toward its focusTransform;
-            closing the card eases the camera back to the overview. */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{
-            scale: cameraFocus.scale,
-            x: cameraFocus.x,
-            y: cameraFocus.y,
-          }}
-          transition={reducedMotion ? { duration: 0 } : CAMERA_TRANSITION}
+      {activeRealm === 'map' ? (
+        <>
+          <motion.div
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+          >
+            {/* 1. Full-bleed sky */}
+            <ParallaxLayer
+              {...sharedLayerProps}
+              shift={4}
+              zIndex={0}
+              image={bgImage}
+              imageClass="scale-[1.06]"
+            />
+
+            {/* Winding sky-paths sit above the sky but below every island. */}
+            <SkyPaths reducedMotion={reducedMotion} activeIndex={skyActiveIndex} />
+
+            {/* 2. Island 4 — high center-right peak (Connect). */}
+            <ParallaxLayer
+              {...sharedLayerProps}
+              shift={9}
+              zIndex={10}
+              image={lastIsland}
+              layerClass="top-[7%] right-[20%] w-[24vw] min-w-[220px] max-w-[360px] aspect-[7/4]"
+              imageClass="opacity-90"
+              floatY={[-4, 4, 7.5]}
+              realm={realmById('connect')}
+              isActive={lastArrived === 'connect'}
+            >
+              <WaypointPin
+                realm={realmById('connect')}
+                isActive={lastArrived === 'connect'}
+                onSelect={handleNavigate}
+              />
+            </ParallaxLayer>
+
+            {/* 3. clouds-2 — soft mid-sky mist behind the ruins and peak. */}
+            <ParallaxLayer
+              {...sharedLayerProps}
+              shift={22}
+              zIndex={20}
+              image={cloudSea}
+              layerClass="bottom-[6%] inset-x-0 w-full"
+              imageClass="object-contain opacity-85"
+              driftX={[-14, 14, 22]}
+              naturalHeight
+            />
+
+            {/* 3b. clouds-1 — mid-sky depth layer behind foreground/hero islands. */}
+            <ParallaxLayer
+              {...sharedLayerProps}
+              shift={24}
+              zIndex={25}
+              image={cloudsOne}
+              layerClass="bottom-[4%] -left-[3%] w-[106%]"
+              imageClass="object-contain opacity-90"
+              driftX={[-14, 14, 24]}
+              naturalHeight
+            />
+
+            {/* 4. Island 3 — upper-left ruined arch (Workshops). */}
+            <ParallaxLayer
+              {...sharedLayerProps}
+              shift={22}
+              zIndex={30}
+              image={midgroundIsland}
+              layerClass="top-[14%] left-[3%] w-[36vw] min-w-[300px] max-w-[520px] aspect-[7/4]"
+              floatY={[-7, 7, 5.8]}
+              realm={realmById('workshops')}
+              isActive={lastArrived === 'workshops'}
+            >
+              <WaypointPin
+                realm={realmById('workshops')}
+                isActive={lastArrived === 'workshops'}
+                onSelect={handleNavigate}
+              />
+            </ParallaxLayer>
+
+            {/* 5. A soft mist fade blends the lower frame into the sky. */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-45 h-20 bg-gradient-to-t from-[#F4FBFE]/75 to-transparent" />
+
+            {/* 6. Island 2 — center-right waterfall hero (Projects). */}
+            <ParallaxLayer
+              {...sharedLayerProps}
+              shift={35}
+              zIndex={40}
+              image={foregroundIsland}
+              layerClass="top-[30%] right-[4%] w-[44vw] min-w-[360px] max-w-[640px] aspect-[7/4]"
+              floatY={[-9, 9, 4.8]}
+              realm={realmById('projects')}
+              isActive={lastArrived === 'projects'}
+            >
+              <WaypointPin
+                realm={realmById('projects')}
+                isActive={lastArrived === 'projects'}
+                onSelect={handleNavigate}
+              />
+            </ParallaxLayer>
+
+            {/* 7. Island 1 — closest, bottom-left overlook (About Me). Static, sealed to corner. */}
+            <div
+              className="pointer-events-none absolute bottom-0 left-0 aspect-[7/4] w-[44vw] min-w-[340px] max-w-[620px] overflow-visible"
+              style={{ zIndex: 50 }}
+            >
+              <img
+                src={frontIsland}
+                alt=""
+                draggable={false}
+                className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 select-none object-cover"
+              />
+              <button
+                type="button"
+                aria-label="Travel to the About Me realm"
+                onClick={() => handleNavigate('about')}
+                style={{ inset: realmById('about')?.hitInset ?? '0%' }}
+                className="pointer-events-auto absolute z-10 cursor-pointer rounded-sm border-0 bg-transparent p-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+              />
+              <WaypointPin
+                realm={realmById('about')}
+                isActive={lastArrived === 'about'}
+                onSelect={handleNavigate}
+              />
+            </div>
+          </motion.div>
+        </>
+      ) : (
+        <>
+          {activeRealm === 'about' && (
+            <AboutRealm realm={realmById('about')} onNavigate={handleNavigate} />
+          )}
+          {activeRealm === 'projects' && (
+            <ProjectsRealm realm={realmById('projects')} onNavigate={handleNavigate} />
+          )}
+          {activeRealm === 'workshops' && (
+            <WorkshopsRealm realm={realmById('workshops')} onNavigate={handleNavigate} />
+          )}
+          {activeRealm === 'connect' && (
+            <ConnectRealm realm={realmById('connect')} onNavigate={handleNavigate} />
+          )}
+        </>
+      )}
+
+      {activeRealm === 'map' && (
+        <button
+          type="button"
+          onClick={onReplayIntro}
+          className="absolute left-5 top-5 z-[60] inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#E2BA6F]/60 bg-[#0B1A30]/80 px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#E2BA6F] backdrop-blur-md transition-colors hover:bg-[#0B1A30] hover:text-[#F6E28C] sm:left-7 sm:top-7"
         >
-          {/* 1. Full-bleed sky */}
-          <ParallaxLayer
-            {...sharedLayerProps}
-            shift={4}
-            zIndex={0}
-            image={bgImage}
-            imageClass="scale-[1.06]"
-          />
-
-          {/* Winding sky-paths sit above the sky but below every island. */}
-          <SkyPaths reducedMotion={reducedMotion} activeIndex={currentIndex} />
-
-          {/* 2. Island 4 — farthest horizon peak (z-10) */}
-          <ParallaxLayer
-            {...sharedLayerProps}
-            shift={9}
-            zIndex={10}
-            image={lastIsland}
-            layerClass="top-[7%] right-[20%] w-[24vw] min-w-[220px] max-w-[360px] aspect-[7/4]"
-            imageClass="opacity-90"
-            floatY={[-4, 4, 7.5]}
-            islandProject={distantProject}
-            isActive={selectedProject?.id === distantProject?.id}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
           >
-            <WaypointPin
-              project={distantProject}
-              isActive={selectedProject?.id === distantProject?.id}
-              onSelect={setSelectedProject}
-            />
-          </ParallaxLayer>
+            <path d="M4 10a8 8 0 1 1 2.3 5.7" />
+            <path d="M4 4v6h6" />
+          </svg>
+          Replay Intro
+        </button>
+      )}
 
-          {/* 3. clouds-2 — soft mid-sky mist behind the ruins and peak (z-20) */}
-          <ParallaxLayer
-            {...sharedLayerProps}
-            shift={22}
-            zIndex={20}
-            image={cloudSea}
-            layerClass="bottom-[6%] inset-x-0 w-full"
-            imageClass="object-contain opacity-85"
-            driftX={[-14, 14, 22]}
-            naturalHeight
-          />
-
-          {/* 4. Island 3 — upper-left ruined arch (z-30) */}
-          <ParallaxLayer
-            {...sharedLayerProps}
-            shift={22}
-            zIndex={30}
-            image={midgroundIsland}
-            layerClass="top-[14%] left-[3%] w-[36vw] min-w-[300px] max-w-[520px] aspect-[7/4]"
-            floatY={[-7, 7, 5.8]}
-            islandProject={ruinsProject}
-            isActive={selectedProject?.id === ruinsProject?.id}
-          >
-            <WaypointPin
-              project={ruinsProject}
-              isActive={selectedProject?.id === ruinsProject?.id}
-              onSelect={setSelectedProject}
-            />
-          </ParallaxLayer>
-
-          {/* 5. A soft mist fade blends the lower frame into the sky (z-45) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-45 h-20 bg-gradient-to-t from-[#F4FBFE]/75 to-transparent" />
-
-          {/* 6. Island 2 — center-right waterfall hero (z-40), completely
-              unobstructed now that the foreground cloud bank is gone */}
-          <ParallaxLayer
-            {...sharedLayerProps}
-            shift={35}
-            zIndex={40}
-            image={foregroundIsland}
-            layerClass="top-[30%] right-[4%] w-[44vw] min-w-[360px] max-w-[640px] aspect-[7/4]"
-            floatY={[-9, 9, 4.8]}
-            islandProject={waterfallProject}
-            isActive={selectedProject?.id === waterfallProject?.id}
-          >
-            <WaypointPin
-              project={waterfallProject}
-              isActive={selectedProject?.id === waterfallProject?.id}
-              onSelect={setSelectedProject}
-            />
-          </ParallaxLayer>
-
-          {/* 7. Island 1 — closest, bottom-left overlook (mirrored art only, z-50) */}
-          <ParallaxLayer
-            {...sharedLayerProps}
-            shift={54}
-            zIndex={50}
-            image={frontIsland}
-            layerClass="bottom-0 left-[-2%] w-[44vw] min-w-[340px] max-w-[620px] aspect-[7/4]"
-            imageClass="-scale-x-100"
-            islandProject={frontProject}
-            isActive={selectedProject?.id === frontProject?.id}
-          >
-            <WaypointPin
-              project={frontProject}
-              isActive={selectedProject?.id === frontProject?.id}
-              onSelect={setSelectedProject}
-            />
-          </ParallaxLayer>
-        </motion.div>
-      </motion.div>
-
-      {/* Replay the persona introduction */}
-      <button
-        type="button"
-        onClick={onReplayIntro}
-        className="absolute left-5 top-5 z-[60] inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#E2BA6F]/60 bg-[#0B1A30]/80 px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#E2BA6F] backdrop-blur-md transition-colors hover:bg-[#0B1A30] hover:text-[#F6E28C] sm:left-7 sm:top-7"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="h-3.5 w-3.5"
-        >
-          <path d="M4 10a8 8 0 1 1 2.3 5.7" />
-          <path d="M4 4v6h6" />
-        </svg>
-        Replay Intro
-      </button>
-
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.button
-            key="sky-overview"
-            type="button"
-            onClick={() => setSelectedProject(null)}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -8 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="absolute left-5 top-14 z-[60] inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#5BD5EB]/60 bg-[#0B1A30]/85 px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#CCDCF2] backdrop-blur-md transition-colors hover:bg-[#0B1A30] hover:text-[#F6E28C] sm:left-7 sm:top-16"
-          >
-            <span aria-hidden="true">←</span> Sky Overview
-          </motion.button>
-        )}
-      </AnimatePresence>
-
-      <SkyCompass
-        activeId={selectedProject?.id}
-        onSelect={setSelectedProject}
-        onNext={() => stepProject(1)}
-      />
-
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal
-            key="project-modal"
-            project={selectedProject}
-            currentIndex={Math.max(currentIndex, 0)}
-            totalProjects={WORLD_PROJECTS.length}
-            onClose={() => setSelectedProject(null)}
-            onPrevious={() => stepProject(-1)}
-            onNext={() => stepProject(1)}
-          />
-        )}
-      </AnimatePresence>
+      {isTransitioning && (
+        <CloudTransition
+          isActive
+          onMidSwap={handleMidSwap}
+          onComplete={handleTransitionComplete}
+        />
+      )}
     </div>
   )
 }
