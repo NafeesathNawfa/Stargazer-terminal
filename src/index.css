@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Inter", sans-serif;
+
   /* =========================================================
      1. VERDANT HORIZON (Green Grimoire + Sage/Spruce Persona)
      ========================================================= */
@@ -22,4 +25,23 @@
   --color-world-distant: #8FA0B8;      /* Far horizon Celestia silhouettes */
   --color-world-dialogue: #0B1A30;     /* Dark night-blue dialogue box base */
   --color-world-dialogue-border: #D5A45F; /* Sharp gold dialogue border */
+}
+
+.codex-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(226, 186, 111, 0.7) rgba(19, 36, 38, 0.08);
+}
+
+.codex-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.codex-scroll::-webkit-scrollbar-track {
+  background: rgba(19, 36, 38, 0.06);
+  border-radius: 9999px;
+}
+
+.codex-scroll::-webkit-scrollbar-thumb {
+  background: rgba(226, 186, 111, 0.7);
+  border-radius: 9999px;
 }
