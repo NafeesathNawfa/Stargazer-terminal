@@ -69,7 +69,6 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
   const closeButtonRef = useRef(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [activeImageIdx, setActiveImageIdx] = useState(0)
-  const [isPortrait, setIsPortrait] = useState(() => project?.orientation === 'portrait')
   const [trackedProjectId, setTrackedProjectId] = useState(project?.id)
 
   // Reset dossier-local state synchronously during render when the parent swaps
@@ -78,7 +77,6 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
     setTrackedProjectId(project?.id)
     setActiveImageIdx(0)
     setLightboxOpen(false)
-    setIsPortrait(project?.orientation === 'portrait')
   }
 
   const projectList = projects.length > 0 ? projects : PROJECTS
@@ -93,6 +91,10 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
 
   const images = project?.images?.length ? project.images : project?.previewImage ? [project.previewImage] : []
   const activeImage = images[activeImageIdx] ?? images[0]
+  const activeImageLabel = project?.imageLabels?.[activeImageIdx] ?? null
+  const activeImageAlt = activeImageLabel
+    ? `${project.title} — ${activeImageLabel}`
+    : `${project.title} preview ${activeImageIdx + 1}`
   const hasMultipleImages = images.length > 1
 
   useEffect(() => {
@@ -116,28 +118,17 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
   const showPrevImage = (e) => {
     e?.stopPropagation?.()
     setActiveImageIdx((i) => (i - 1 + images.length) % images.length)
-    setIsPortrait(project?.orientation === 'portrait')
   }
 
   const showNextImage = (e) => {
     e?.stopPropagation?.()
     setActiveImageIdx((i) => (i + 1) % images.length)
-    setIsPortrait(project?.orientation === 'portrait')
   }
 
   const selectProject = (next) => {
     setActiveImageIdx(0)
     setLightboxOpen(false)
-    setIsPortrait(next?.orientation === 'portrait')
     onSelectProject?.(next)
-  }
-
-  const handleImageLoad = (e) => {
-    if (project?.orientation === 'portrait' || project?.orientation === 'landscape') return
-    const { naturalWidth, naturalHeight } = e.currentTarget
-    if (naturalWidth && naturalHeight) {
-      setIsPortrait(naturalHeight > naturalWidth)
-    }
   }
 
   if (!project) return null
@@ -145,6 +136,13 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
   const specs = project.specs ?? []
   const ribbonLabel = project.ribbonLabel ?? 'Architecture & Key Outcomes'
   const chronicleCode = project.chronicleCode ?? 'ARC-01'
+
+  const slideLabelBadge = activeImageLabel ? (
+    <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#E2BA6F]/80 bg-[#0B1A30]/90 px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F6E28C] shadow-md">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#5BD5EB]" aria-hidden="true" />
+      {activeImageLabel}
+    </div>
+  ) : null
 
   const imageNavControls = hasMultipleImages ? (
     <>
@@ -297,134 +295,22 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
                 transition={{ duration: 0.18, ease: 'easeOut' }}
                 className="min-h-0 flex-1 overflow-y-auto pr-2"
               >
-              {isPortrait ? (
-                <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-7">
-                  <div className="flex flex-col lg:col-span-4">
-                    <div className="group relative flex flex-1 flex-col rounded-sm border-2 border-[#E2BA6F] bg-[#0B1A30] p-3.5 shadow-lg">
-                      <StarPin className="absolute left-2 top-2 z-10" />
-                      <StarPin className="absolute right-2 top-2 z-10" />
-                      <StarPin className="absolute bottom-2 left-2 z-10" />
-                      <StarPin className="absolute bottom-2 right-2 z-10" />
-
-                      <div
-                        className="relative min-h-[300px] flex-1 bg-[#E2BA6F] p-0.5"
-                        style={{ clipPath: 'polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)' }}
-                      >
-                        <div
-                          className="relative h-full w-full bg-[#132426]"
-                          style={{ clipPath: 'polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)' }}
-                        >
-                          <img
-                            src={activeImage}
-                            alt={`${project.title} preview ${activeImageIdx + 1}`}
-                            draggable={false}
-                            onLoad={handleImageLoad}
-                            className="h-full w-full select-none object-contain"
-                          />
-                          {imageNavControls}
-                          {zoomButton}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col justify-between gap-5 lg:col-span-8">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className="inline-flex items-center gap-2 rounded-sm border border-[#E2BA6F] bg-[#0B1A30] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[#F6E28C]">
-                          <span className="h-2 w-2 rounded-full bg-[#5BD5EB]" aria-hidden="true" />
-                          {project.ribbon ?? project.category}
-                        </span>
-                        <span className="font-sans text-[11px] uppercase tracking-[0.2em] text-[#132426]/70">
-                          {chronicleCode} · {displayIndex} / {displayTotal}
-                        </span>
-                      </div>
-
-                      <div>
-                        <h2 id="project-detail-title" className="font-serif text-2xl font-bold text-[#132426] sm:text-3xl">
-                          {project.title}
-                        </h2>
-                        {project.subtitle && (
-                          <p className="mt-1 font-sans text-[11px] uppercase tracking-[0.2em] text-[#132426]/60">
-                            {project.subtitle}
-                          </p>
-                        )}
-                      </div>
-
-                      <p className="border-b border-[#E2BA6F]/60 pb-3 font-sans text-[15px] leading-relaxed text-[#132426]/90">
-                        {project.summary ?? project.fullDescription}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2 border-b border-[#E2BA6F]/50 pb-3">
-                        {(project.techStack ?? []).map((tech) => (
-                          <span key={tech} className="rounded-full border border-[#E2BA6F] bg-[#0B1A30] px-3 py-1 text-xs text-[#F4EFE6]">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div
-                        className="relative z-10 -mb-3 -ml-1 inline-flex bg-[#0B1A30] px-4 py-1.5 pr-7 text-[11px] font-semibold uppercase tracking-widest text-[#F6E28C] shadow-md"
-                        style={{ clipPath: 'polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%)' }}
-                      >
-                        {ribbonLabel}
-                      </div>
-                      <div className="rounded-sm border border-[#E2BA6F]/80 bg-[#FAF7F2]/60 p-1.5">
-                        <div className="flex flex-col gap-5 rounded-[2px] border border-[#E2BA6F]/45 px-4 pb-4 pt-5">
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                            {specs.slice(0, 3).map((spec) => (
-                              <div key={spec.label} className="border-l border-[#E2BA6F]/60 pl-3">
-                                <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#132426]/60">{spec.label}</p>
-                                <p className="mt-2 font-sans text-sm leading-relaxed text-[#132426]/90">{spec.value}</p>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E2BA6F]/30 pt-2">
-                            {project.repoUrl && (
-                              <a
-                                href={project.repoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#132426] bg-[#F4EFE6] px-5 py-2.5 font-sans text-[11px] uppercase tracking-[0.18em] text-[#132426] transition-colors hover:bg-[#E2BA6F]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#132426]"
-                              >
-                                GitHub ↗
-                              </a>
-                            )}
-                            {project.liveUrl && (
-                              <a
-                                href={project.liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2BA6F] bg-[#0B1A30] px-5 py-2.5 font-sans text-[11px] uppercase tracking-[0.18em] text-[#F6E28C] transition-colors hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1A30]"
-                              >
-                                Live Demo ↗
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
                 <div className="flex flex-col gap-4">
                   {/* Top centered 16:9 showcase frame */}
-                  <div className="group relative mx-auto w-full max-w-2xl rounded-sm border-2 border-[#E2BA6F] bg-[#0B1A30] p-2.5 shadow-lg">
+                  <div className="group relative mx-auto w-full max-w-4xl rounded-sm border-2 border-[#E2BA6F] bg-[#0B1A30] p-2.5 shadow-lg sm:p-3">
                     <StarPin className="absolute left-1 top-1 z-10" />
                     <StarPin className="absolute right-1 top-1 z-10" />
                     <StarPin className="absolute bottom-1 left-1 z-10" />
                     <StarPin className="absolute bottom-1 right-1 z-10" />
 
-                    <div className="relative aspect-video w-full overflow-hidden rounded-xs border border-[#E2BA6F]/80 bg-[#0B1A30]">
+                    <div className="relative aspect-[16/9] max-h-[46vh] w-full overflow-hidden rounded-xs border border-[#E2BA6F]/80 bg-[#0B1A30]">
                       <img
                         src={activeImage}
-                        alt={`${project.title} preview ${activeImageIdx + 1}`}
+                        alt={activeImageAlt}
                         draggable={false}
-                        onLoad={handleImageLoad}
                         className="h-full w-full select-none object-contain"
                       />
+                      {slideLabelBadge}
                       {imageNavControls}
                       {zoomButton}
                     </div>
@@ -438,6 +324,19 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
                           <span className="h-2 w-2 rounded-full bg-[#5BD5EB]" aria-hidden="true" />
                           {project.category}
                         </span>
+                        {project.featuredHighlight && (
+                          <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30] px-4 py-1.5 text-sm font-bold tracking-wide text-[#F6E28C] ring-1 ring-[#5BD5EB]/50 shadow-[0_0_20px_rgba(246,226,140,0.4)] sm:px-5 sm:py-2 sm:text-base">
+                            <svg
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0 text-[#5BD5EB] sm:h-5 sm:w-5"
+                              fill="currentColor"
+                            >
+                              <path d="M12 1.5L14.9 8.6L22.5 9.3L16.7 14.3L18.5 21.8L12 17.8L5.5 21.8L7.3 14.3L1.5 9.3L9.1 8.6Z" />
+                            </svg>
+                            {project.featuredHighlight}
+                          </span>
+                        )}
                         <h2 id="project-detail-title" className="font-serif text-2xl font-bold text-[#132426] sm:text-[28px]">
                           {project.title}
                         </h2>
@@ -496,14 +395,24 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
                             rel="noopener noreferrer"
                             className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2BA6F] bg-[#0B1A30] px-5 py-2.5 font-sans text-[11px] uppercase tracking-[0.18em] text-[#F6E28C] transition-colors hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1A30]"
                           >
-                            Live Demo ↗
+                            Live Site ↗
+                          </a>
+                        )}
+                        {project.pdfUrl && (
+                          <a
+                            href={project.pdfUrl}
+                            download="Whisk-and-Wonder-Case-Study.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2BA6F] bg-[#0B1A30] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#F6E28C] shadow-md transition hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1A30]"
+                          >
+                            Download PDF ↓
                           </a>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
-              )}
               </motion.div>
             </AnimatePresence>
 
@@ -569,11 +478,16 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
           </button>
           <img
             src={activeImage}
-            alt={`${project.title} expanded preview`}
-            onLoad={handleImageLoad}
+            alt={activeImageLabel ? `${project.title} — ${activeImageLabel}` : `${project.title} expanded preview`}
             className="max-h-[90vh] max-w-[94vw] rounded-sm border border-[#E2BA6F] bg-[#0B1A30] object-contain shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           />
+          {activeImageLabel && (
+            <div className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[#E2BA6F]/80 bg-[#0B1A30]/90 px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F6E28C] shadow-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#5BD5EB]" aria-hidden="true" />
+              {activeImageLabel}
+            </div>
+          )}
           {hasMultipleImages && (
             <>
               <button

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="goldBevel" x1="120" y1="80" x2="392" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBE0"/>
+      <stop offset="35%" stop-color="#F6E28C"/>
+      <stop offset="72%" stop-color="#E2BA6F"/>
+      <stop offset="100%" stop-color="#C29342"/>
+    </linearGradient>
+    <linearGradient id="goldBright" x1="256" y1="90" x2="256" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF0"/>
+      <stop offset="50%" stop-color="#F6E28C"/>
+      <stop offset="100%" stop-color="#D9A852"/>
+    </linearGradient>
+    <linearGradient id="steelRecess" x1="256" y1="100" x2="256" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6B8E94"/>
+      <stop offset="100%" stop-color="#3D5C5F"/>
+    </linearGradient>
+    <radialGradient id="coreWell" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#9BF8FF" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#28899E" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#174454"/>
+    </radialGradient>
+    <linearGradient id="cyanFacetLight" x1="256" y1="130" x2="256" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#9BF8FF"/>
+      <stop offset="100%" stop-color="#5BD5EB"/>
+    </linearGradient>
+    <linearGradient id="cyanFacetDark" x1="256" y1="130" x2="256" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B5FAFF"/>
+      <stop offset="50%" stop-color="#5BD5EB"/>
+      <stop offset="100%" stop-color="#2CA4BE"/>
+    </linearGradient>
+    <filter id="aquaBloom" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Teardrop Shield & Top Gothic Arch -->
+  <path d="M256 94 C188 94 140 148 140 218 C140 296 206 376 256 436 C306 376 372 296 372 218 C372 148 324 94 256 94 Z"
+        fill="#223D45" stroke="#F6E28C" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Top Beveled Gold Arch -->
+  <path d="M256 96 C192 96 146 146 146 214 L158 214 C158 156 198 110 256 110 C314 110 354 156 354 214 L366 214 C366 146 320 96 256 96 Z"
+        fill="url(#goldBevel)" stroke="#233A42" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Twin Gothic Inner Arch Plates -->
+  <path d="M256 110 C228 118 204 132 184 154 C170 170 160 190 158 214 L176 214 C180 170 214 136 256 130 C298 136 332 170 336 214 L354 214 C352 190 342 170 328 154 C308 132 284 118 256 110 Z"
+        fill="url(#steelRecess)" stroke="#233A42" stroke-width="2"/>
+  <!-- Twin Arch Gold Ribs -->
+  <path d="M256 110 C244 124 224 136 196 142 M256 110 C268 124 288 136 316 142"
+        stroke="url(#goldBright)" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Inner Circular Well -->
+  <circle cx="256" cy="218" r="82" fill="url(#coreWell)" stroke="#233A42" stroke-width="3"/>
+  <!-- Inner Circular Gold Ring -->
+  <circle cx="256" cy="218" r="76" fill="none" stroke="url(#goldBevel)" stroke-width="9"/>
+  <circle cx="256" cy="218" r="80.5" fill="none" stroke="#233A42" stroke-width="2"/>
+  <circle cx="256" cy="218" r="71.5" fill="none" stroke="#FFFBE0" stroke-opacity="0.55" stroke-width="1.5"/>
+
+  <!-- Glowing Aqua Particles Inside Well -->
+  <g fill="#FFFFFF" opacity="0.9">
+    <circle cx="222" cy="182" r="2.8"/>
+    <circle cx="294" cy="184" r="2.2"/>
+    <circle cx="212" cy="244" r="2.4"/>
+    <circle cx="298" cy="248" r="2.8"/>
+    <circle cx="276" cy="170" r="2"/>
+  </g>
+
+  <!-- Lower V-Channel & Glowing Cyan Crystal Spearhead -->
+  <path d="M214 278 L256 382 L298 278 L256 308 Z" fill="#184754" stroke="#233A42" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M222 284 L256 370 L290 284 L256 314 Z" fill="url(#cyanFacetDark)" filter="url(#aquaBloom)"/>
+  <path d="M222 284 L256 370 L256 314 Z" fill="url(#cyanFacetLight)"/>
+  <path d="M222 284 L256 370 L290 284 L256 314 Z" fill="none" stroke="#E8FFFF" stroke-opacity="0.7" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Left Sweeping Wing & Scrollwork -->
+  <g stroke="#233A42" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M168 270 C116 252 88 206 94 154 C106 184 128 206 164 218 C144 236 146 256 168 270 Z" fill="url(#goldBright)"/>
+    <path d="M158 282 C112 276 80 246 78 202 C96 226 120 238 152 242 C136 258 140 272 158 282 Z" fill="url(#goldBevel)"/>
+    <path d="M174 294 C132 298 104 276 96 244 C116 262 138 266 166 264" fill="url(#goldBevel)"/>
+    <path d="M166 286 C158 318 178 338 200 328 C212 322 212 306 198 304 C188 302 184 312 192 318" fill="none" stroke="url(#goldBright)" stroke-width="7"/>
+    <path d="M166 286 C158 318 178 338 200 328 C212 322 212 306 198 304" fill="none" stroke="#233A42" stroke-width="1.8"/>
+    <path d="M152 272 C176 342 220 398 256 436 L256 410 C224 374 186 322 168 270 Z" fill="url(#goldBevel)"/>
+  </g>
+
+  <!-- Right Sweeping Wing & Scrollwork -->
+  <g stroke="#233A42" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M344 270 C396 252 424 206 418 154 C406 184 384 206 348 218 C368 236 366 256 344 270 Z" fill="url(#goldBright)"/>
+    <path d="M354 282 C400 276 432 246 434 202 C416 226 392 238 360 242 C376 258 372 272 354 282 Z" fill="url(#goldBevel)"/>
+    <path d="M338 294 C380 298 408 276 416 244 C396 262 374 266 346 264" fill="url(#goldBevel)"/>
+    <path d="M346 286 C354 318 334 338 312 328 C300 322 300 306 314 304 C324 302 328 312 320 318" fill="none" stroke="url(#goldBright)" stroke-width="7"/>
+    <path d="M346 286 C354 318 334 338 312 328 C300 322 300 306 314 304" fill="none" stroke="#233A42" stroke-width="1.8"/>
+    <path d="M360 272 C336 342 292 398 256 436 L256 410 C288 374 326 322 344 270 Z" fill="url(#goldBevel)"/>
+  </g>
+
+  <!-- 4 Diagonal Minor Gold Star Spikes -->
+  <g fill="url(#goldBright)" stroke="#233A42" stroke-width="2" stroke-linejoin="round">
+    <path d="M236 198 L214 176 L242 190 Z"/>
+    <path d="M276 198 L298 176 L270 190 Z"/>
+    <path d="M236 238 L214 260 L242 246 Z"/>
+    <path d="M276 238 L298 260 L270 246 Z"/>
+  </g>
+
+  <!-- Main 4-Pointed Gold-Rimmed Compass Star -->
+  <g stroke="#233A42" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M256 122 L276 198 L350 218 L276 238 L256 314 L236 238 L162 218 L236 198 Z" fill="url(#goldBright)"/>
+    <path d="M256 142 L270 204 L330 218 L270 232 L256 294 L242 232 L182 218 L242 204 Z" fill="url(#cyanFacetDark)"/>
+    <path d="M256 142 L256 218 L182 218 L242 204 Z" fill="url(#cyanFacetLight)"/>
+    <path d="M256 294 L256 218 L330 218 L270 232 Z" fill="#7DF2FF"/>
+    <path d="M256 142 L270 204 L330 218 L270 232 L256 294 L242 232 L182 218 L242 204 Z" fill="none" stroke="#233A42" stroke-width="1.8"/>
+  </g>
+
+  <!-- Brilliant White-Cyan Center Flare -->
+  <path d="M256 176 L262 212 L298 218 L262 224 L256 260 L250 224 L214 218 L250 212 Z" fill="#FFFFFF" filter="url(#aquaBloom)"/>
+  <circle cx="256" cy="218" r="7" fill="#FFFFFF"/>
+</svg>

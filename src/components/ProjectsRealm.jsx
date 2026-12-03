@@ -1,47 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { PROJECTS, REALMS, WORKSHOP_CERTIFICATES } from '../data/portfolioData'
+import { PROJECTS, WORKSHOP_CERTIFICATES } from '../data/portfolioData'
 import projectsBg from '../assets/Projects/bg-project.jpeg'
 import compassBadgeImg from '../assets/designs/compass-1.jpeg'
 import compassBadgeAltImg from '../assets/designs/compass-2.jpeg'
 import ProjectDetailModal from './ProjectDetailModal'
-import RealmHud from './RealmHud'
+import RealmHeader from './RealmHeader'
 
-const LERP_FACTOR = 0.12
-const DRAG_THRESHOLD = 6
-const DETENT_DELAY = 220
+const WHEEL_COOLDOWN_MS = 260
+const WHEEL_DELTA_THRESHOLD = 14
+const PAN_SWIPE_THRESHOLD = 45
 
 const COMPASS_BADGES = [compassBadgeImg, compassBadgeAltImg]
 const pickCompassBadge = (index) => COMPASS_BADGES[Math.abs(index) % COMPASS_BADGES.length]
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
-
-const readMaxScroll = (track) => (track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0)
-
-const findNearestIndex = (track, cards) => {
-  if (!track) return 0
-
-  const trackCenter = track.scrollLeft + track.clientWidth / 2
-  let nearest = 0
-  let minDistance = Number.POSITIVE_INFINITY
-
-  cards.forEach((card, index) => {
-    if (!card) return
-    const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - trackCenter)
-    if (distance < minDistance) {
-      minDistance = distance
-      nearest = index
-    }
-  })
-
-  return nearest
-}
-
-const readCardCenterScroll = (track, cards, index) => {
-  const card = cards[index]
-  if (!track || !card) return 0
-  return clamp(card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, 0, readMaxScroll(track))
-}
 
 function CompassCrest({ selected, positionClass, compassSrc }) {
   return (
@@ -64,17 +37,16 @@ function CompassCrest({ selected, positionClass, compassSrc }) {
   )
 }
 
-function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
+function ProjectCapsule({ project, index, selected, onCardClick }) {
   const compassSrc = pickCompassBadge(index)
 
   return (
     <motion.article
-      ref={cardRef}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut', delay: Math.min(index, 5) * 0.06 }}
-      className={`relative flex w-[260px] shrink-0 sm:w-[276px] h-[min(56vh,430px)] transition-transform duration-300 hover:-translate-y-1.5 ${
-        selected ? 'z-10 scale-[1.04] -translate-y-1' : 'md:scale-95'
+      className={`relative flex w-[260px] shrink-0 sm:w-[276px] h-[min(54vh,420px)] translate-y-0 transition-all duration-300 ${
+        selected ? 'z-10 scale-[1.03] opacity-100' : 'scale-[0.96] opacity-80 hover:opacity-95'
       }`}
     >
       <button
@@ -133,26 +105,131 @@ function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
             </span>
           </div>
 
-          {/* Lower summary panel */}
+          {/* Lower badge panel — single centered pill in the widest upper-middle zone */}
           <div
-            className={`flex min-h-0 flex-1 flex-col items-center justify-between gap-2.5 rounded-b-full bg-[#0B1A30]/90 px-5 pb-5 pt-6 text-center border ${
+            className={`flex min-h-0 flex-1 flex-col items-center justify-start rounded-b-full bg-[#0B1A30]/90 px-6 pt-7 pb-8 text-center border sm:pt-8 ${
               selected ? 'border-[#F6E28C]/75' : 'border-[#E2BA6F]/45'
             }`}
           >
-            <p className="line-clamp-3 text-[12.5px] leading-[17px] text-[#F4EFE6]">{project.shortSummary}</p>
-            <span
-              className={`transition-all duration-300 ${
-                selected
-                  ? 'px-3.5 py-1 rounded-full bg-gradient-to-r from-[#F6E28C] via-[#E2BA6F] to-[#F6E28C] text-[#132426] font-bold text-[11px] tracking-[0.16em] uppercase border border-[#F4EFE6] shadow-[0_0_16px_rgba(246,226,140,0.55)]'
-                  : 'px-3.5 py-1 rounded-full bg-[#132426] text-[#5BD5EB] font-semibold text-[11px] tracking-[0.16em] uppercase border border-[#5BD5EB]/70 shadow-[0_0_12px_rgba(91,213,235,0.25)]'
-              }`}
-            >
-              {project.category}
-            </span>
+            {project.featuredHighlight ? (
+              <span className="mx-auto inline-flex w-fit max-w-[185px] items-center justify-center rounded-full border-2 border-[#5BD5EB] bg-[#F6E28C] px-3.5 py-1.5 text-center text-xs font-extrabold uppercase leading-tight tracking-wide text-[#0B1A30] shadow-[0_0_20px_rgba(246,226,140,0.6)] whitespace-normal break-words sm:max-w-[205px] sm:text-[13px]">
+                ★ {project.featuredHighlight}
+              </span>
+            ) : (
+              <span
+                className={`mx-auto inline-flex w-fit max-w-[185px] items-center justify-center rounded-full px-3.5 py-1.5 text-center text-[11px] uppercase leading-tight tracking-[0.14em] whitespace-normal break-words transition-all duration-300 sm:max-w-[205px] ${
+                  selected
+                    ? 'border border-[#F4EFE6] bg-gradient-to-r from-[#F6E28C] via-[#E2BA6F] to-[#F6E28C] font-bold text-[#132426] shadow-[0_0_16px_rgba(246,226,140,0.55)]'
+                    : 'border border-[#5BD5EB]/70 bg-[#132426] font-semibold text-[#5BD5EB] shadow-[0_0_12px_rgba(91,213,235,0.25)]'
+                }`}
+              >
+                {project.category}
+              </span>
+            )}
           </div>
         </div>
       </button>
     </motion.article>
+  )
+}
+
+function CertificateOrnamentalFrame() {
+  const uid = useId()
+  const iceTL = `${uid}-iceTL`
+  const iceTop = `${uid}-iceTop`
+  const iceSide = `${uid}-iceSide`
+
+  return (
+    <div className="pointer-events-none absolute inset-[14px] z-10" aria-hidden="true">
+      {/* Outer & Inner hairline frame */}
+      <div className="absolute inset-0 rounded-[6px] border-[2px] border-[#7cc4fa]/85" />
+      <div className="absolute inset-[8px] rounded-[4px] border border-[#5ba3e0]/55" />
+
+      {/* Top-Left Corner Bracket & Sparkle */}
+      <svg className="absolute -left-[6px] -top-[6px] h-[72px] w-[72px]" viewBox="0 0 76 76" fill="none">
+        <defs>
+          <linearGradient id={iceTL} x1="0" y1="0" x2="76" y2="76" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#e2f3ff" />
+            <stop offset="50%" stopColor="#7cc4fa" />
+            <stop offset="100%" stopColor="#3f7ec2" />
+          </linearGradient>
+        </defs>
+        <path d="M6 66 V22 L22 6 H66" stroke={`url(#${iceTL})`} strokeWidth="2.5" strokeLinecap="square" />
+        <path d="M14 60 V26 L26 14 H60" stroke={`url(#${iceTL})`} strokeWidth="1.5" strokeOpacity="0.85" />
+        <path d="M6 38 L14 30 M38 6 L30 14" stroke={`url(#${iceTL})`} strokeWidth="2" />
+        <path d="M36 32 L38.5 37.5 L44 40 L38.5 42.5 L36 48 L33.5 42.5 L28 40 L33.5 37.5 Z" fill="#9fd4ff" fillOpacity="0.85" />
+      </svg>
+
+      {/* Top-Right Corner Bracket & Sparkle */}
+      <svg className="absolute -right-[6px] -top-[6px] h-[72px] w-[72px]" viewBox="0 0 76 76" fill="none">
+        <path d="M70 66 V22 L54 6 H10" stroke={`url(#${iceTL})`} strokeWidth="2.5" strokeLinecap="square" />
+        <path d="M62 60 V26 L50 14 H16" stroke={`url(#${iceTL})`} strokeWidth="1.5" strokeOpacity="0.85" />
+        <path d="M70 38 L62 30 M38 6 L46 14" stroke={`url(#${iceTL})`} strokeWidth="2" />
+        <path d="M40 32 L42.5 37.5 L48 40 L42.5 42.5 L40 48 L37.5 42.5 L32 40 L37.5 37.5 Z" fill="#9fd4ff" fillOpacity="0.85" />
+      </svg>
+
+      {/* Bottom-Left Corner Bracket & Sparkle */}
+      <svg className="absolute -bottom-[6px] -left-[6px] h-[72px] w-[72px]" viewBox="0 0 76 76" fill="none">
+        <path d="M6 10 V54 L22 70 H66" stroke={`url(#${iceTL})`} strokeWidth="2.5" strokeLinecap="square" />
+        <path d="M14 16 V50 L26 62 H60" stroke={`url(#${iceTL})`} strokeWidth="1.5" strokeOpacity="0.85" />
+        <path d="M6 38 L14 46 M38 70 L30 62" stroke={`url(#${iceTL})`} strokeWidth="2" />
+        <path d="M36 28 L38.5 33.5 L44 36 L38.5 38.5 L36 44 L33.5 38.5 L28 36 L33.5 33.5 Z" fill="#9fd4ff" fillOpacity="0.85" />
+      </svg>
+
+      {/* Bottom-Right Corner Bracket & Sparkle */}
+      <svg className="absolute -bottom-[6px] -right-[6px] h-[72px] w-[72px]" viewBox="0 0 76 76" fill="none">
+        <path d="M70 10 V54 L54 70 H10" stroke={`url(#${iceTL})`} strokeWidth="2.5" strokeLinecap="square" />
+        <path d="M62 16 V50 L50 62 H16" stroke={`url(#${iceTL})`} strokeWidth="1.5" strokeOpacity="0.85" />
+        <path d="M70 38 L62 46 M38 70 L46 62" stroke={`url(#${iceTL})`} strokeWidth="2" />
+        <path d="M40 28 L42.5 33.5 L48 36 L42.5 38.5 L40 44 L37.5 38.5 L32 36 L37.5 33.5 Z" fill="#9fd4ff" fillOpacity="0.85" />
+      </svg>
+
+      {/* Top Center Greek-Key Spiral & Arch Flourish */}
+      <svg className="absolute -top-[10px] left-1/2 h-[42px] w-[78%] max-w-[300px] -translate-x-1/2" viewBox="0 0 340 44" fill="none">
+        <defs>
+          <linearGradient id={iceTop} x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#5ba3e0" />
+            <stop offset="50%" stopColor="#e2f3ff" />
+            <stop offset="100%" stopColor="#5ba3e0" />
+          </linearGradient>
+        </defs>
+        <path d="M12 14 C48 26, 84 26, 118 12" stroke={`url(#${iceTop})`} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M328 14 C292 26, 256 26, 222 12" stroke={`url(#${iceTop})`} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M118 12 H142 V30 H126 V20 H134" stroke={`url(#${iceTop})`} strokeWidth="2.8" strokeLinecap="square" />
+        <path d="M222 12 H198 V30 H214 V20 H206" stroke={`url(#${iceTop})`} strokeWidth="2.8" strokeLinecap="square" />
+        <path d="M170 6 L176 14 L170 22 L164 14 Z" fill="#e2f3ff" stroke="#5ba3e0" strokeWidth="1" />
+      </svg>
+
+      {/* Bottom Center Greek-Key Spiral & Arch Flourish */}
+      <svg className="absolute -bottom-[10px] left-1/2 h-[42px] w-[78%] max-w-[300px] -translate-x-1/2" viewBox="0 0 340 44" fill="none">
+        <path d="M12 30 C48 18, 84 18, 118 32" stroke={`url(#${iceTop})`} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M328 30 C292 18, 256 18, 222 32" stroke={`url(#${iceTop})`} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M118 32 H142 V14 H126 V24 H134" stroke={`url(#${iceTop})`} strokeWidth="2.8" strokeLinecap="square" />
+        <path d="M222 32 H198 V14 H214 V24 H206" stroke={`url(#${iceTop})`} strokeWidth="2.8" strokeLinecap="square" />
+        <path d="M170 22 L176 30 L170 38 L164 30 Z" fill="#e2f3ff" stroke="#5ba3e0" strokeWidth="1" />
+      </svg>
+
+      {/* Left Side Crescent Bracket */}
+      <svg className="absolute -left-[10px] top-1/2 h-[65%] max-h-[180px] w-[32px] -translate-y-1/2" viewBox="0 0 34 220" fill="none">
+        <defs>
+          <linearGradient id={iceSide} x1="0" y1="0" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#5ba3e0" />
+            <stop offset="50%" stopColor="#e2f3ff" />
+            <stop offset="100%" stopColor="#5ba3e0" />
+          </linearGradient>
+        </defs>
+        <path d="M10 10 L22 34 V82 C30 98, 30 122, 22 138 V186 L10 210" stroke={`url(#${iceSide})`} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M10 46 L18 56 M10 174 L18 164" stroke={`url(#${iceSide})`} strokeWidth="2" />
+        <circle cx="14" cy="110" r="3" fill="#e2f3ff" />
+      </svg>
+
+      {/* Right Side Crescent Bracket */}
+      <svg className="absolute -right-[10px] top-1/2 h-[65%] max-h-[180px] w-[32px] -translate-y-1/2" viewBox="0 0 34 220" fill="none">
+        <path d="M24 10 L12 34 V82 C4 98, 4 122, 12 138 V186 L24 210" stroke={`url(#${iceSide})`} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M24 46 L16 56 M24 174 L16 164" stroke={`url(#${iceSide})`} strokeWidth="2" />
+        <circle cx="20" cy="110" r="3" fill="#e2f3ff" />
+      </svg>
+    </div>
   )
 }
 
@@ -162,231 +239,201 @@ function CertificateCard({ certificate, onOpen }) {
       type="button"
       onClick={() => onOpen(certificate)}
       aria-label={`Enlarge ${certificate.eventTitle} certificate`}
-      className="bg-[#132426]/90 backdrop-blur-md border border-[#E2BA6F]/75 hover:border-[#F6E28C] rounded-xl p-4 shadow-xl flex flex-col gap-3 transition cursor-pointer"
+      style={{
+        background:
+          'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(116, 185, 255, 0.06) 0%, transparent 60%), radial-gradient(ellipse 80% 60% at 50% 100%, rgba(74, 144, 226, 0.05) 0%, transparent 60%), linear-gradient(180deg, #0b0e14 0%, #07090d 50%, #0a0d13 100%)',
+      }}
+      className="group relative w-full cursor-pointer overflow-hidden rounded-[20px] p-5 shadow-2xl transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7cc4fa]"
     >
-      <img
-        src={certificate.image}
-        alt={`${certificate.eventTitle} certificate`}
-        draggable={false}
-        className="aspect-[4/3] w-full object-contain bg-[#0B1A30] rounded-lg border border-[#E2BA6F]/40"
-      />
-      <span className="block font-serif font-semibold text-lg text-[#F6E28C] text-center">
-        {certificate.eventTitle}
-      </span>
+      <CertificateOrnamentalFrame />
+      <div className="relative z-0 flex flex-col items-center gap-3 p-3 sm:p-4">
+        <img
+          src={certificate.image}
+          alt={`${certificate.eventTitle} certificate`}
+          draggable={false}
+          className="aspect-[16/10] w-full rounded-[6px] bg-[#0B1A30]/70 object-contain"
+        />
+        <span className="block text-center font-serif text-base font-semibold text-[#F6E28C] sm:text-lg">
+          {certificate.eventTitle}
+        </span>
+      </div>
     </button>
   )
 }
 
-export default function ProjectsRealm({ realm, onNavigate }) {
-  const [selectedIndex, setSelectedIndex] = useState(0)
+export default function ProjectsRealm({ onNavigate }) {
+  const [activeIndex, setActiveIndex] = useState(0)
   const [inspectedProject, setInspectedProject] = useState(null)
-  const [activeCertificate, setActiveCertificate] = useState(null)
-  const stageRef = useRef(null)
-  const trackRef = useRef(null)
-  const cardRefs = useRef([])
-  const progressRef = useRef(null)
-  const targetScrollRef = useRef(0)
-  const currentScrollRef = useRef(0)
-  const selectedIndexRef = useRef(0)
-  const pointerStartRef = useRef(null)
-  const dragMovedRef = useRef(false)
-  const isDraggingRef = useRef(false)
-  const idleTimerRef = useRef(0)
-  const lastProgressRef = useRef(-1)
+  const [selectedCertIndex, setSelectedCertIndex] = useState(null)
+  const [isDesktopCard, setIsDesktopCard] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true,
+  )
 
-  const nextRealm = REALMS[(REALMS.indexOf(realm) + 1) % REALMS.length]
+  const activeCertificate =
+    selectedCertIndex !== null ? WORKSHOP_CERTIFICATES[selectedCertIndex] ?? null : null
 
-  // The rAF loop is created once and never depends on React state, so hover and
-  // selection changes can never restart or reset the scroll animation.
+  const heroRef = useRef(null)
+  const activeIndexRef = useRef(0)
+  const wheelLockRef = useRef(false)
+  const wheelTimerRef = useRef(0)
+  const panMovedRef = useRef(false)
+  const modalOpenRef = useRef(false)
+
   useEffect(() => {
-    const track = trackRef.current
-    if (!track) return undefined
+    activeIndexRef.current = activeIndex
+  }, [activeIndex])
 
-    currentScrollRef.current = track.scrollLeft
-    targetScrollRef.current = track.scrollLeft
+  useEffect(() => {
+    modalOpenRef.current = Boolean(inspectedProject || selectedCertIndex !== null)
+  }, [inspectedProject, selectedCertIndex])
 
-    let frame = 0
-
-    const tick = () => {
-      const maxScroll = readMaxScroll(track)
-      const target = clamp(targetScrollRef.current, 0, maxScroll)
-      const current = currentScrollRef.current
-      const next = Math.abs(target - current) < 0.5 ? target : current + (target - current) * LERP_FACTOR
-
-      currentScrollRef.current = next
-      if (Math.abs(track.scrollLeft - next) > 0.5) {
-        track.scrollLeft = next
-      }
-
-      const nearest = findNearestIndex(track, cardRefs.current)
-      if (nearest !== selectedIndexRef.current) {
-        selectedIndexRef.current = nearest
-        setSelectedIndex(nearest)
-      }
-
-      if (progressRef.current) {
-        const percent = maxScroll > 0 ? clamp((next / maxScroll) * 100, 2, 100) : 100
-        if (Math.abs(percent - lastProgressRef.current) > 0.1) {
-          lastProgressRef.current = percent
-          progressRef.current.style.width = `${percent}%`
-        }
-      }
-
-      frame = requestAnimationFrame(tick)
-    }
-
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 640px)')
+    const sync = () => setIsDesktopCard(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
   }, [])
 
-  // Wheel handling lives on the stage container (never on cards), so hovering a
-  // card cannot interrupt the scroll. The listener is attached once.
+  // Wheel & trackpad navigation on the top Projects hero section:
+  // steps cleanly through the 5 projects with a 260ms cooldown, then hands off
+  // to native vertical scrolling once the last project is reached.
   useEffect(() => {
-    const stage = stageRef.current
-    if (!stage) return undefined
+    const hero = heroRef.current
+    if (!hero) return undefined
 
-    const scheduleDetent = () => {
-      window.clearTimeout(idleTimerRef.current)
-      idleTimerRef.current = window.setTimeout(() => {
-        const track = trackRef.current
-        if (!track || pointerStartRef.current || isDraggingRef.current) return
-        targetScrollRef.current = readCardCenterScroll(
-          track,
-          cardRefs.current,
-          findNearestIndex(track, cardRefs.current),
-        )
-      }, DETENT_DELAY)
+    const lockWheel = () => {
+      wheelLockRef.current = true
+      window.clearTimeout(wheelTimerRef.current)
+      wheelTimerRef.current = window.setTimeout(() => {
+        wheelLockRef.current = false
+      }, WHEEL_COOLDOWN_MS)
     }
 
     const handleWheel = (event) => {
-      const track = trackRef.current
-      if (!track) return
+      if (modalOpenRef.current) return
 
-      // Vertical wheel is reserved for page scrolling so the workshops section
-      // below is reachable. Only horizontal intent drives the capsule track.
       const isHorizontal = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      if (!isHorizontal) return
+      const delta = isHorizontal ? (event.shiftKey ? event.deltaY : event.deltaX) : event.deltaY
 
-      event.preventDefault()
-      const delta = event.shiftKey ? event.deltaY : event.deltaX
-      targetScrollRef.current = clamp(targetScrollRef.current + delta, 0, readMaxScroll(track))
-      scheduleDetent()
-    }
+      if (isHorizontal) {
+        event.preventDefault()
+        if (Math.abs(delta) <= WHEEL_DELTA_THRESHOLD || wheelLockRef.current) return
+        const direction = delta > 0 ? 1 : -1
+        setActiveIndex((i) => clamp(i + direction, 0, PROJECTS.length - 1))
+        lockWheel()
+        return
+      }
 
-    stage.addEventListener('wheel', handleWheel, { passive: false })
-    return () => stage.removeEventListener('wheel', handleWheel)
-  }, [])
+      if (delta > 0) {
+        if (window.scrollY <= 12 && activeIndexRef.current < PROJECTS.length - 1) {
+          event.preventDefault()
+          if (Math.abs(delta) <= WHEEL_DELTA_THRESHOLD || wheelLockRef.current) return
+          setActiveIndex((i) => Math.min(PROJECTS.length - 1, i + 1))
+          lockWheel()
+        }
+        return
+      }
 
-  // Window-level drag tracking keeps clicks intact (no pointer capture) while
-  // still allowing pointer drags that travel outside the track.
-  useEffect(() => {
-    const handlePointerMove = (event) => {
-      const start = pointerStartRef.current
-      if (!start) return
-
-      const deltaX = event.clientX - start.x
-      if (!dragMovedRef.current && Math.abs(deltaX) < DRAG_THRESHOLD) return
-
-      dragMovedRef.current = true
-      isDraggingRef.current = true
-
-      const track = trackRef.current
-      if (track) {
-        targetScrollRef.current = clamp(start.scroll - deltaX, 0, readMaxScroll(track))
+      if (delta < 0) {
+        if (window.scrollY > 12) return
+        if (activeIndexRef.current > 0) {
+          event.preventDefault()
+          if (Math.abs(delta) <= WHEEL_DELTA_THRESHOLD || wheelLockRef.current) return
+          setActiveIndex((i) => Math.max(0, i - 1))
+          lockWheel()
+        }
       }
     }
 
-    const handlePointerUp = () => {
-      if (!pointerStartRef.current) return
-      pointerStartRef.current = null
-      if (!isDraggingRef.current) return
-
-      isDraggingRef.current = false
-      window.clearTimeout(idleTimerRef.current)
-      idleTimerRef.current = window.setTimeout(() => {
-        const track = trackRef.current
-        if (!track || pointerStartRef.current || isDraggingRef.current) return
-        targetScrollRef.current = readCardCenterScroll(
-          track,
-          cardRefs.current,
-          findNearestIndex(track, cardRefs.current),
-        )
-      }, DETENT_DELAY)
-    }
-
-    window.addEventListener('pointermove', handlePointerMove)
-    window.addEventListener('pointerup', handlePointerUp)
-    window.addEventListener('pointercancel', handlePointerUp)
-
+    hero.addEventListener('wheel', handleWheel, { passive: false })
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.removeEventListener('pointerup', handlePointerUp)
-      window.removeEventListener('pointercancel', handlePointerUp)
-      window.clearTimeout(idleTimerRef.current)
+      hero.removeEventListener('wheel', handleWheel)
+      window.clearTimeout(wheelTimerRef.current)
     }
   }, [])
 
-  // Esc closes the certificate preview without disturbing the active project.
+  // Keyboard navigation (ArrowLeft / ArrowRight) for projects and certificate lightbox.
   useEffect(() => {
-    if (!activeCertificate) return undefined
-
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setActiveCertificate(null)
+      if (selectedCertIndex !== null) {
+        if (event.key === 'Escape') {
+          setSelectedCertIndex(null)
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          setSelectedCertIndex((i) => (i + 1) % WORKSHOP_CERTIFICATES.length)
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          setSelectedCertIndex((i) => (i - 1 + WORKSHOP_CERTIFICATES.length) % WORKSHOP_CERTIFICATES.length)
+        }
+        return
+      }
+      if (modalOpenRef.current) return
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        setActiveIndex((i) => Math.min(PROJECTS.length - 1, i + 1))
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        setActiveIndex((i) => Math.max(0, i - 1))
+      }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeCertificate])
+  }, [selectedCertIndex])
 
-  const commitSelectedIndex = (index) => {
-    if (selectedIndexRef.current === index) return
-    selectedIndexRef.current = index
-    setSelectedIndex(index)
+  const cardWidth = isDesktopCard ? 276 : 260
+  const cardGap = isDesktopCard ? 32 : 24
+  const stride = cardWidth + cardGap
+  const trackX = -(activeIndex * stride + cardWidth / 2)
+  const progressPercent = ((activeIndex + 1) / PROJECTS.length) * 100
+
+  const handlePanStart = () => {
+    panMovedRef.current = false
   }
 
-  const scrollToCard = (index) => {
-    const clamped = clamp(index, 0, PROJECTS.length - 1)
-    commitSelectedIndex(clamped)
-
-    const track = trackRef.current
-    if (!track) return
-    targetScrollRef.current = readCardCenterScroll(track, cardRefs.current, clamped)
+  const handlePan = (_, info) => {
+    if (Math.abs(info.offset.x) > 8) {
+      panMovedRef.current = true
+    }
   }
 
-  const handlePointerDown = (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    pointerStartRef.current = { x: event.clientX, scroll: targetScrollRef.current }
-    dragMovedRef.current = false
-    window.clearTimeout(idleTimerRef.current)
-  }
-
-  const handleClickCapture = (event) => {
-    if (!dragMovedRef.current) return
-    event.preventDefault()
-    event.stopPropagation()
-    dragMovedRef.current = false
+  const handlePanEnd = (_, info) => {
+    if (info.offset.x < -PAN_SWIPE_THRESHOLD) {
+      setActiveIndex((i) => Math.min(PROJECTS.length - 1, i + 1))
+    } else if (info.offset.x > PAN_SWIPE_THRESHOLD) {
+      setActiveIndex((i) => Math.max(0, i - 1))
+    }
+    window.setTimeout(() => {
+      panMovedRef.current = false
+    }, 0)
   }
 
   const handleCardClick = (index, project) => {
-    if (dragMovedRef.current) return
-
-    if (index === selectedIndexRef.current) {
+    if (panMovedRef.current) return
+    if (index === activeIndex) {
       setInspectedProject(project)
       return
     }
-
-    scrollToCard(index)
+    setActiveIndex(index)
   }
 
   const handleProgressClick = (event) => {
     const rect = event.currentTarget.getBoundingClientRect()
     if (rect.width <= 0) return
     const ratio = clamp((event.clientX - rect.left) / rect.width, 0, 1)
-    scrollToCard(Math.round(ratio * (PROJECTS.length - 1)))
+    setActiveIndex(Math.round(ratio * (PROJECTS.length - 1)))
+  }
+
+  const scrollToWorkshops = () => {
+    document
+      .getElementById('workshops-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
-    <div className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-[#0B1A30]">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[#0B1A30] select-none">
       {/* Softly blurred nocturnal artwork backdrop */}
       <img
         src={projectsBg}
@@ -414,77 +461,93 @@ export default function ProjectsRealm({ realm, onNavigate }) {
       />
 
       {/* ---------- Top: capsule project gallery ---------- */}
-      <section className="relative z-10 flex min-h-screen flex-col justify-between">
-        <RealmHud
-          realm={realm}
-          nextRealm={nextRealm}
-          onBack={() => onNavigate('map')}
-          onNext={() => onNavigate(nextRealm.id)}
+      <section
+        ref={heroRef}
+        className="relative z-10 flex min-h-screen flex-col justify-between p-4 sm:p-6 lg:p-8"
+      >
+        <RealmHeader
+          activeRealm="projects"
+          title="Projects • Forged Realms"
+          onNavigate={onNavigate}
+          onClose={() => onNavigate('map')}
+          closeLabel="Close Projects"
         />
 
         {/* Top progress scrubber */}
-        <div className="relative z-20 flex shrink-0 justify-center pt-20">
+        <div className="relative z-20 flex shrink-0 justify-center pt-3">
           <button
             type="button"
             onClick={handleProgressClick}
             aria-label="Scroll through projects"
-            className="w-56 sm:w-72 mx-auto mt-1.5 mb-0 z-20 h-1.5 rounded-full bg-[#F4EFE6]/15 border border-[#E2BA6F]/35 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
+            className="h-1.5 w-56 cursor-pointer overflow-hidden rounded-full border border-[#E2BA6F]/35 bg-[#F4EFE6]/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C] sm:w-72"
           >
-            <span
-              ref={progressRef}
+            <motion.span
               className="block h-full rounded-full bg-gradient-to-r from-[#E2BA6F] via-[#F6E28C] to-[#5BD5EB]"
-              style={{ width: '0%' }}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ type: 'spring', stiffness: 280, damping: 30, mass: 0.85 }}
             />
           </button>
         </div>
 
-        {/* Capsule stage */}
-        <div ref={stageRef} className="relative z-10 flex min-h-0 flex-1 items-center">
-          <div
-            ref={trackRef}
-            onPointerDown={handlePointerDown}
-            onClickCapture={handleClickCapture}
-            className="relative flex flex-nowrap items-center gap-6 overflow-x-auto overflow-y-hidden px-[calc(50vw-130px)] py-10 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-[calc(50vw-138px)] sm:py-12 cursor-grab active:cursor-grabbing"
+        {/* Flat, GPU-accelerated horizontal capsule stage */}
+        <div className="relative z-10 flex min-h-0 w-full max-w-full flex-1 items-center overflow-hidden py-6">
+          <motion.div
+            onPanStart={handlePanStart}
+            onPan={handlePan}
+            onPanEnd={handlePanEnd}
+            animate={{ x: trackX }}
+            transition={{ type: 'spring', stiffness: 280, damping: 30, mass: 0.85 }}
+            style={{ touchAction: 'pan-y' }}
+            className="relative left-1/2 flex flex-nowrap items-center gap-6 py-8 cursor-grab active:cursor-grabbing sm:gap-8 sm:py-10"
           >
             {PROJECTS.map((project, index) => (
               <ProjectCapsule
                 key={project.id}
                 project={project}
                 index={index}
-                selected={selectedIndex === index}
+                selected={activeIndex === index}
                 onCardClick={handleCardClick}
-                cardRef={(el) => {
-                  cardRefs.current[index] = el
-                }}
               />
             ))}
-          </div>
+          </motion.div>
         </div>
 
-        {/* Scroll cue into the workshops archive */}
-        <div className="relative z-20 flex shrink-0 justify-center pb-7 pt-2">
+        {/* Bottom realm switchers & workshops scroll cue */}
+        <footer className="relative z-20 flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() =>
-              document
-                .getElementById('workshops-certificates')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-            className="group inline-flex cursor-pointer flex-col items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.22em] text-[#E2BA6F]/85 transition-colors hover:text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
+            onClick={() => onNavigate('map')}
+            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+          >
+            <span aria-hidden="true">←</span> Sky Map
+          </button>
+
+          <button
+            type="button"
+            onClick={scrollToWorkshops}
+            className="group inline-flex cursor-pointer flex-col items-center gap-1 font-sans text-[10px] uppercase tracking-[0.22em] text-[#E2BA6F]/85 transition-colors hover:text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
           >
             <span>↓ Scroll for Workshops &amp; Certificates</span>
             <span
               aria-hidden="true"
-              className="h-5 w-px bg-gradient-to-b from-[#F6E28C]/80 to-transparent transition-colors group-hover:from-[#F6E28C]"
+              className="h-4 w-px bg-gradient-to-b from-[#F6E28C]/80 to-transparent transition-colors group-hover:from-[#F6E28C]"
             />
           </button>
-        </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('connect')}
+            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+          >
+            Connect Realm <span aria-hidden="true">→</span>
+          </button>
+        </footer>
       </section>
 
       {/* ---------- Lower: workshops & course certificates ---------- */}
       <section
-        id="workshops-certificates"
-        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20"
+        id="workshops-section"
+        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20"
       >
         <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#F6E28C] text-center mb-2">
           Workshops &amp; Certificates
@@ -492,11 +555,11 @@ export default function ProjectsRealm({ realm, onNavigate }) {
         <div className="mx-auto h-px w-24 bg-gradient-to-r from-transparent via-[#E2BA6F] to-transparent" />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-          {WORKSHOP_CERTIFICATES.map((certificate) => (
+          {WORKSHOP_CERTIFICATES.map((certificate, index) => (
             <CertificateCard
               key={certificate.id}
               certificate={certificate}
-              onOpen={setActiveCertificate}
+              onOpen={() => setSelectedCertIndex(index)}
             />
           ))}
         </div>
@@ -517,41 +580,97 @@ export default function ProjectsRealm({ realm, onNavigate }) {
       <AnimatePresence>
         {activeCertificate && (
           <motion.div
-            key={activeCertificate.id}
+            key="certificate-lightbox"
             className="fixed inset-0 z-50 bg-[#0B1A30]/90 backdrop-blur-md flex items-center justify-center p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            onClick={() => setActiveCertificate(null)}
+            onClick={() => setSelectedCertIndex(null)}
             role="dialog"
             aria-modal="true"
             aria-label={`${activeCertificate.eventTitle} certificate preview`}
           >
             <button
               type="button"
-              onClick={() => setActiveCertificate(null)}
+              onClick={() => setSelectedCertIndex(null)}
               className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F]/60 bg-[#0B1A30]/80 text-2xl text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
               aria-label="Close certificate preview"
             >
               ×
             </button>
+            {WORKSHOP_CERTIFICATES.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setSelectedCertIndex(
+                      (i) => (i - 1 + WORKSHOP_CERTIFICATES.length) % WORKSHOP_CERTIFICATES.length,
+                    )
+                  }}
+                  aria-label="Previous certificate"
+                  className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-xl transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:left-6 sm:h-12 sm:w-12"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 5 8 12l7 7" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setSelectedCertIndex((i) => (i + 1) % WORKSHOP_CERTIFICATES.length)
+                  }}
+                  aria-label="Next certificate"
+                  className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-xl transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:right-6 sm:h-12 sm:w-12"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </>
+            )}
             <div
               className="flex max-h-full flex-col items-center gap-4"
               onClick={(event) => event.stopPropagation()}
             >
               <motion.img
+                key={activeCertificate.id}
                 src={activeCertificate.image}
                 alt={`${activeCertificate.eventTitle} certificate`}
                 initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.97 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="max-h-[82vh] max-w-[94vw] rounded-lg border border-[#E2BA6F] bg-[#0B1A30] object-contain shadow-2xl"
+                className="max-h-[76vh] max-w-[92vw] rounded-lg border border-[#E2BA6F] bg-[#0B1A30] object-contain shadow-2xl"
               />
               <p className="font-serif text-xl font-semibold text-[#F6E28C] text-center">
                 {activeCertificate.eventTitle}
               </p>
+              {WORKSHOP_CERTIFICATES.length > 1 && (
+                <span className="rounded-full border border-[#E2BA6F]/50 bg-[#0B1A30]/85 px-3.5 py-1.5 font-sans text-[11px] uppercase tracking-[0.18em] text-[#F6E28C]">
+                  Certificate {selectedCertIndex + 1} of {WORKSHOP_CERTIFICATES.length}
+                </span>
+              )}
             </div>
           </motion.div>
         )}

@@ -4,14 +4,7 @@ import { ABOUT_DATA } from '../data/portfolioData'
 import characterPhoto from '../assets/photo.png'
 import leftBgImage from '../assets/bg-1.webp'
 import greenSideVector from '../assets/designs/bg-vector.webp'
-
-/* Top HUD realm links. "about" is the active page (no-op).
-   The map link lives only in the bottom-left corner, not in this breadcrumb row. */
-const REALM_LINKS = [
-  { id: 'about', label: 'About Me' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'connect', label: 'Connect' },
-]
+import RealmHeader from './RealmHeader'
 
 /* Floating starlight dust over the nocturnal left plane. */
 const STARLIGHT_DUST = [
@@ -78,19 +71,19 @@ function GodotLogo() {
   )
 }
 
-function SqlLogo() {
+function PythonLogo() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="h-6 w-6 shrink-0"
-      fill="none"
-      stroke="#E2BA6F"
-      strokeWidth="1.6"
-    >
-      <ellipse cx="12" cy="5.8" rx="7.8" ry="3" />
-      <path d="M4.2 5.8v12.4c0 1.7 3.5 3 7.8 3s7.8-1.3 7.8-3V5.8" />
-      <path d="M4.2 12c0 1.7 3.5 3 7.8 3s7.8-1.3 7.8-3" strokeOpacity="0.7" />
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0" fill="none">
+      {/* Upper blue/cyan snake */}
+      <path
+        d="M11.91 2C8.62 2 8.83 3.43 8.83 3.43l.01 1.48h3.14v.45H6.59S4 5.07 4 8.79c0 3.72 2.26 3.59 2.26 3.59h1.35v-1.73s-.07-2.26 2.22-2.26h3.82s2.15.03 2.15-2.08V3.97S16.13 2 11.91 2Zm-1.73 1.19a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Z"
+        fill="#5BD5EB"
+      />
+      {/* Lower gold/yellow snake */}
+      <path
+        d="M12.09 22c3.29 0 3.08-1.43 3.08-1.43l-.01-1.48h-3.14v-.45h5.39s2.59.29 2.59-3.43c0-3.72-2.26-3.59-2.26-3.59h-1.35v1.73s.07 2.26-2.22 2.26h-3.82s-2.15-.03-2.15 2.08v2.34S7.87 22 12.09 22Zm1.73-1.19a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4Z"
+        fill="#F6E28C"
+      />
     </svg>
   )
 }
@@ -110,7 +103,7 @@ function FigmaLogo() {
 const PRIMARY_TOOLS = [
   { id: 'react', label: 'React', Logo: ReactLogo },
   { id: 'godot', label: 'Godot', Logo: GodotLogo },
-  { id: 'sql', label: 'SQL', Logo: SqlLogo },
+  { id: 'python', label: 'Python', Logo: PythonLogo },
   { id: 'figma', label: 'Figma', Logo: FigmaLogo },
 ]
 
@@ -392,26 +385,6 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
         ))}
       </div>
 
-      {/* Viewport-anchored close — stays in the top-right corner at every size */}
-      <button
-        type="button"
-        onClick={onBackToMap}
-        aria-label="Close About Me"
-        className="fixed right-4 top-4 z-50 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F]/75 bg-[#0B1A30]/85 text-[#F6E28C] shadow-lg backdrop-blur-md transition hover:border-[#F6E28C] hover:bg-[#132B4F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:right-6 sm:top-6 sm:h-11 sm:w-11"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="h-4 w-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        >
-          <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
-        </svg>
-      </button>
-
       {/* ---------- Ornate double-hairline Genshin frame ---------- */}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col rounded-md border-2 border-[#E2BA6F] p-1.5 shadow-[0_0_45px_rgba(11,26,48,0.7)]">
         <CornerFlourish className="left-0 top-0" rotation={0} />
@@ -426,40 +399,13 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
           className="flex h-full min-h-0 flex-col justify-between gap-3 rounded-sm border border-[#E2BA6F]/60 p-3 sm:p-4 lg:gap-4 lg:p-5"
         >
           {/* ---------- Top HUD ---------- */}
-          <header className="relative z-20 flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-3">
-            <nav
-              aria-label="Realm navigation"
-              className="order-1 flex w-full flex-wrap items-center gap-1.5 pr-12 lg:w-auto lg:justify-self-start lg:pr-0"
-            >
-              {REALM_LINKS.map((link) => {
-                const isActive = link.id === 'about'
-                return (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={() => handleRealmLink(link.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`cursor-pointer rounded-full border px-2.5 py-1 font-sans text-[9px] uppercase tracking-[0.18em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:text-[10px] ${
-                      isActive
-                        ? 'border-[#F6E28C] bg-[#F6E28C]/15 text-[#F6E28C] shadow-[0_0_12px_rgba(246,226,140,0.35)]'
-                        : 'border-[#E2BA6F]/45 bg-[#0B1A30]/75 text-[#E2BA6F] hover:border-[#E2BA6F] hover:text-[#F6E28C]'
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                )
-              })}
-            </nav>
-
-            {/* Sculpted rounded-rectangle title badge — no wing flourishes */}
-            <div className="order-2 flex w-full justify-center lg:order-2 lg:w-auto lg:justify-self-center">
-              <p className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[#E2BA6F] bg-[#132426]/95 px-5 py-2 font-serif text-base font-semibold tracking-wide text-[#F6E28C] ring-1 ring-[#F6E28C]/30 shadow-[0_8px_24px_rgba(0,0,0,0.45)] sm:text-lg">
-                Character Archive • About Me
-              </p>
-            </div>
-
-            <span aria-hidden="true" className="hidden lg:order-3 lg:block" />
-          </header>
+          <RealmHeader
+            activeRealm="about"
+            title="Character Archive • About Me"
+            onNavigate={handleRealmLink}
+            onClose={onBackToMap}
+            closeLabel="Close About Me"
+          />
 
           {/* ---------- Three-column stage ---------- */}
           <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [scrollbar-width:none] lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-4 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">

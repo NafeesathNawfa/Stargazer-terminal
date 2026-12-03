@@ -3,14 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { CONNECT_DATA } from '../data/portfolioData'
 import leftBgImage from '../assets/bg-1.webp'
 import rightVector from '../assets/designs/bg-vector.webp'
-
-/* Top HUD realm links. "connect" is the active page (no-op), "map" flies home. */
-const REALM_LINKS = [
-  { id: 'map', label: 'Sky Map' },
-  { id: 'about', label: 'About Me' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'connect', label: 'Connect' },
-]
+import RealmHeader from './RealmHeader'
 
 /* Celestial constellation nodes over the nocturnal left plane. */
 const CONSTELLATION_NODES = [
@@ -258,53 +251,13 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
 
         <div className="relative flex flex-1 flex-col justify-between rounded-sm border border-[#E2BA6F]/60 p-4 sm:p-5 lg:p-6">
           {/* ---------- Top HUD ---------- */}
-          <header className="relative z-20 flex flex-col gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
-            <nav
-              aria-label="Realm navigation"
-              className="flex flex-wrap items-center gap-4 pr-12 font-sans text-xs sm:text-sm lg:justify-self-start lg:pr-0"
-            >
-              {REALM_LINKS.map((link) => {
-                const isActive = link.id === 'connect'
-                return (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={() => handleRealmLink(link.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`cursor-pointer bg-transparent transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C] ${
-                      isActive
-                        ? 'border-b border-[#F6E28C] text-[#F6E28C]'
-                        : 'text-[#E2BA6F]/80 hover:text-[#F6E28C]'
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                )
-              })}
-            </nav>
-
-            {/* Sculpted abyssal spruce & antique gold banner plaque. */}
-            <div className="flex items-center justify-center lg:justify-self-center">
-              <div className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#E2BA6F] bg-[#132426] px-6 py-2 shadow-lg">
-                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#5BD5EB]" />
-                <span className="whitespace-nowrap font-serif text-base font-semibold tracking-wide text-[#F6E28C] sm:text-lg">
-                  Connect With Me
-                </span>
-                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#5BD5EB]" />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onBackToMap}
-              aria-label="Close Connect"
-              className="absolute right-0 top-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#132426] text-[#F6E28C] shadow-md transition hover:bg-[#0B1A30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:h-10 sm:w-10 lg:static lg:justify-self-end"
-            >
-              <span aria-hidden="true" className="-mt-0.5 text-2xl leading-none">
-                ×
-              </span>
-            </button>
-          </header>
+          <RealmHeader
+            activeRealm="connect"
+            title="Connect With Me"
+            onNavigate={handleRealmLink}
+            onClose={onBackToMap}
+            closeLabel="Close Connect"
+          />
 
           {/* ---------- Main two-column content ---------- */}
           <motion.main

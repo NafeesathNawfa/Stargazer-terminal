@@ -10,10 +10,29 @@ import vmedithonCertificate from '../assets/Projects/VIT/VIT-certificate.jpeg'
 // (or removing one) publishes automatically, in natural filename order.
 const naturalCompare = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 
-const loadImages = (modules) =>
-  Object.entries(modules)
-    .sort(([a], [b]) => naturalCompare(a, b))
-    .map(([, src]) => src)
+const isCertificateFile = (fileName, certificateLabels) =>
+  Boolean(certificateLabels[fileName]) || /certificate|cert/i.test(fileName)
+
+const loadProjectMedia = (modules, certificateLabels = {}) => {
+  const entries = Object.entries(modules)
+    .map(([path, src]) => {
+      const fileName = path.split('/').pop() ?? path
+      const isCertificate = isCertificateFile(fileName, certificateLabels)
+      const label = certificateLabels[fileName] ?? (isCertificate ? 'Certificate' : null)
+      return { fileName, src, isCertificate, label }
+    })
+    .sort((a, b) => {
+      if (a.isCertificate !== b.isCertificate) {
+        return a.isCertificate ? 1 : -1
+      }
+      return naturalCompare(a.fileName, b.fileName)
+    })
+
+  return {
+    images: entries.map((entry) => entry.src),
+    imageLabels: entries.map((entry) => entry.label),
+  }
+}
 
 // Every certificate image in src/assets/Workshops becomes a gallery card. The
 // event title is derived from the exact filename so new files publish by just
@@ -48,34 +67,81 @@ export const WORKSHOP_CERTIFICATES = Object.entries(WORKSHOP_CERTIFICATE_MODULES
     }
   })
 
-const SPIRITED_ACRES_IMAGES = loadImages(
+const TITANIUM_MEDIA = loadProjectMedia(
+  import.meta.glob("../assets/Projects/Titanium'27/*.{png,jpg,jpeg,webp}", {
+    eager: true,
+    import: 'default',
+  }),
+)
+
+const SPIRITED_ACRES_MEDIA = loadProjectMedia(
   import.meta.glob('../assets/Projects/Spirited-Acres/*.{png,jpg,jpeg,webp}', {
     eager: true,
     import: 'default',
   }),
 )
 
-const CARE_CONNECT_IMAGES = loadImages(
+const CARE_CONNECT_MEDIA = loadProjectMedia(
   import.meta.glob('../assets/Projects/CareConnect/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
 )
 
-const DRIFT_CHECK_IMAGES = loadImages(
+const DRIFT_CHECK_MEDIA = loadProjectMedia(
   import.meta.glob('../assets/Projects/VIT/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+  { 'VIT-certificate.jpeg': 'Hackathon Certificate' },
 )
 
-const E_WASTE_IMAGES = loadImages(
+const E_WASTE_MEDIA = loadProjectMedia(
   import.meta.glob('../assets/Projects/Second-life/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+  { 'e-waste.jpeg': 'Hackathon Certificate' },
 )
 
-// Both UI screenshots belong to the single "Whisk & Wonder" dossier card.
-const BAKERY_IMAGES = loadImages(
+// Both the UI user flow and training certificate belong to the "Whisk & Wonder" dossier card.
+const BAKERY_MEDIA = loadProjectMedia(
   import.meta.glob('../assets/Projects/UI/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+  { 'Tek-Z.jpeg': 'Training Certificate' },
 )
 
 export const PROJECTS = [
   {
-    id: 'spirited-acres',
+    id: 'titanium-27',
     chronicleCode: 'ARC-01',
+    title: "Titanium'27 Website",
+    subtitle: 'National-Level College Tech Fest • Frontend Team',
+    ribbon: 'Web & Design · Frontend Team',
+    category: 'REACT • NODE.JS • TAILWIND',
+    shortSummary:
+      "Official website for our college's biggest national-level tech fest—built the Workshops page and shaped the futuristic spaceship visual direction.",
+    summary:
+      "Titanium'27 is the biggest national-level tech fest at my college. Working on the frontend team for its official website, I contributed to the overall design direction and built the Workshops page, allowing visitors to browse the workshops offered at the fest.",
+    myRole:
+      'Frontend Developer (Frontend Team) — Built the Workshops page and proposed game-inspired UI concepts (Genshin Impact four-door temple & Honkai: Star Rail star-constellation rocket) leading to the final futuristic spaceship theme.',
+    highlight:
+      'Proposed two game-inspired directions (Genshin Impact temple of four doors & Honkai: Star Rail rocket-ship constellation) before the team converged on a futuristic spaceship theme; live in production at titaniumfest.com.',
+    ribbonLabel: 'Role & Design Direction',
+    specs: [
+      {
+        label: 'My Role & Build',
+        value: 'Frontend Developer — Built the Workshops Page & Contributed to Design Direction',
+      },
+      {
+        label: 'Design Exploration',
+        value: 'Proposed Genshin-Style 4-Door Temple & Honkai Star-Constellation Concepts → Futuristic Spaceship Theme',
+      },
+      {
+        label: 'Scale & Context',
+        value: 'Biggest National-Level College Tech Fest • Official Production Website',
+      },
+    ],
+    techStack: ['React', 'Node.js', 'Tailwind CSS', 'CSS'],
+    images: TITANIUM_MEDIA.images,
+    imageLabels: TITANIUM_MEDIA.imageLabels,
+    repoUrl: null,
+    liveUrl: 'https://titaniumfest.com/',
+    showSeal: true,
+  },
+  {
+    id: 'spirited-acres',
+    chronicleCode: 'ARC-02',
     title: 'Spirited-Acres',
     subtitle: '2D farming game, Godot 4',
     ribbon: 'Game Development · In progress',
@@ -92,14 +158,15 @@ export const PROJECTS = [
       { label: 'Project Status', value: 'In Progress • 2D Farming Game' },
     ],
     techStack: ['Godot 4', 'GDScript'],
-    images: SPIRITED_ACRES_IMAGES,
+    images: SPIRITED_ACRES_MEDIA.images,
+    imageLabels: SPIRITED_ACRES_MEDIA.imageLabels,
     repoUrl: 'https://github.com/NafeesathNawfa/Spirited-Acres',
     liveUrl: null,
     showSeal: true,
   },
   {
     id: 'careconnect',
-    chronicleCode: 'ARC-02',
+    chronicleCode: 'ARC-03',
     title: 'CareConnect',
     subtitle: 'Java and DBMS course project',
     ribbon: 'Web and Software · Team project',
@@ -128,26 +195,27 @@ export const PROJECTS = [
       },
     ],
     techStack: ['Java', 'Swing', 'JDBC', 'MySQL 8'],
-    images: CARE_CONNECT_IMAGES,
+    images: CARE_CONNECT_MEDIA.images,
+    imageLabels: CARE_CONNECT_MEDIA.imageLabels,
     repoUrl: 'https://github.com/NafeesathNawfa/CareConnect',
     liveUrl: null,
     showSeal: true,
   },
   {
     id: 'driftcheck',
-    chronicleCode: 'ARC-03',
+    chronicleCode: 'ARC-04',
     title: 'DriftCheck',
-    subtitle: 'VIT Hackathon',
-    ribbon: 'Web and Software · Hackathon project',
+    subtitle: 'VIT 24-Hour Hackathon Build',
+    ribbon: '24-Hour Hackathon · Web & Health Tech',
     category: 'REACT • RECHARTS',
     shortSummary:
-      'React web app comparing biomarker readings against normal ranges to flag sudden changes or gradual drift.',
+      '24-hour hackathon React web app comparing biomarker readings against normal ranges to flag sudden changes or gradual drift.',
     summary:
-      "A React web app that compares a person's biomarker readings against population-normal ranges and flags sudden changes or gradual drift. It frames the result as a reason to talk to a doctor, not a diagnosis.",
+      "A 24-hour hackathon prototype built in React that compares a person's biomarker readings against population-normal ranges and flags sudden changes or gradual drift. It frames the result as a reason to talk to a doctor, not a diagnosis.",
     myRole:
       'Built the input and result screens, the per-biomarker settings, and the trend chart with the normal-range band.',
     highlight:
-      'Tracks longitudinal biomarker drift with normal-range bands to encourage informed doctor conversations rather than automated diagnosis.',
+      'Built in 24 hours to track longitudinal biomarker drift with normal-range bands and encourage informed doctor conversations.',
     ribbonLabel: 'Role & Clinical Design',
     specs: [
       {
@@ -159,34 +227,36 @@ export const PROJECTS = [
         value: 'Flags Sudden Spikes & Gradual Drift vs. Population Ranges',
       },
       {
-        label: 'Build Context',
-        value: 'VIT Hackathon Project',
+        label: 'Hackathon Format',
+        value: 'Built in 24 Hours at VIT Hackathon',
       },
     ],
     techStack: ['React', 'Recharts'],
-    images: DRIFT_CHECK_IMAGES,
+    images: DRIFT_CHECK_MEDIA.images,
+    imageLabels: DRIFT_CHECK_MEDIA.imageLabels,
     repoUrl: 'https://github.com/NafeesathNawfa/DriftCheck-VIT',
     liveUrl: null,
     showSeal: true,
   },
   {
     id: 'ewaste-reuse',
-    chronicleCode: 'ARC-04',
+    chronicleCode: 'ARC-05',
     title: 'E-Waste Reuse Platform',
-    subtitle: 'Hackathon Project • Top 15 of ~2,000 Teams',
-    ribbon: 'Web and Software · Hackathon project',
+    subtitle: 'Hackathon Project • Top 15 out of ~2,000 participants',
+    ribbon: 'Hackathon · Top 15 out of ~2,000 participants',
+    featuredHighlight: 'Top 15 out of ~2,000 participants',
     category: 'REACT • NODE.JS',
     shortSummary:
       'Matches spare electronic components to reuse projects with feasibility scores and estimated waste reduction.',
     summary:
       'A web app that helps reduce e-waste by letting people list spare electronic components, matching them to reuse projects, and showing a feasibility score and estimated waste reduction.',
     myRole: 'Built the React and Node.js front end.',
-    highlight: 'Top 15 out of about 2,000 teams.',
+    highlight: 'Top 15 out of ~2,000 participants.',
     ribbonLabel: 'Role & Hackathon Result',
     specs: [
       {
         label: 'Hackathon Result',
-        value: 'Top 15 out of ~2,000 Teams',
+        value: 'Top 15 out of ~2,000 participants',
       },
       {
         label: 'My Role',
@@ -198,14 +268,15 @@ export const PROJECTS = [
       },
     ],
     techStack: ['React', 'Node.js'],
-    images: E_WASTE_IMAGES,
+    images: E_WASTE_MEDIA.images,
+    imageLabels: E_WASTE_MEDIA.imageLabels,
     repoUrl: 'https://github.com/NafeesathNawfa/cookies-and-code',
     liveUrl: null,
     showSeal: true,
   },
   {
     id: 'whisk-and-wonder',
-    chronicleCode: 'ARC-05',
+    chronicleCode: 'ARC-06',
     title: 'Whisk & Wonder',
     subtitle: 'Online booking app for working professionals and young adults',
     ribbon: 'UI/UX Design · Course project (solo)',
@@ -233,9 +304,11 @@ export const PROJECTS = [
       },
     ],
     techStack: ['Figma', 'UI/UX Design', 'User Flow'],
-    images: BAKERY_IMAGES,
+    images: BAKERY_MEDIA.images,
+    imageLabels: BAKERY_MEDIA.imageLabels,
     repoUrl: null,
     liveUrl: null,
+    pdfUrl: '/Bakery_UI_UX.pdf',
     showSeal: false,
   },
 ]
@@ -246,7 +319,7 @@ export const ABOUT_DATA = {
   location: 'Engineering Student · Building Worlds in Code',
   greeting: 'Hey, I am Nafeesath.',
   story: [
-    'I did not set out to become a developer. I became one the way other people become cartographers: by getting gloriously lost on purpose, then drawing the map. Games were my first map. Building them in Godot taught me that every screen is a small world someone has to find their way through. Design and frontend development are how I make that world easy to enter.',
+    'I did not set out to become a developer. I became one the way other people become cartographers: by getting lost on purpose, then drawing the map. Games were my first map. Building them in Godot taught me that every screen is a small world someone has to find their way through. Design and frontend development are how I make that world easy to enter.',
   ],
   pillars: [
     {
@@ -304,7 +377,7 @@ export const CONNECT_DATA = {
     'Signals, letters, and ideas that slip past the edge of the map. Send a dispatch and I will answer from the next island over.',
   email: 'nafeesathnawfa@gmail.com',
   githubUrl: 'https://github.com/NafeesathNawfa',
-  linkedinUrl: 'https://www.linkedin.com/in/nafeesathnawfalhf/',
+  linkedinUrl: 'https://www.linkedin.com/in/nafeesathnawfalhf',
 }
 
 export const REALMS = [
