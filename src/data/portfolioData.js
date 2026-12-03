@@ -1,7 +1,10 @@
+import deployingAiCertificate from '../assets/Workshops/deploying-ai.jpeg'
+import vmedithonCertificate from '../assets/Projects/VIT/VIT-certificate.jpeg'
+
 // Portfolio content for the floating island world map ("realms").
 //
-// Four floating islands = four portfolio realms. The sky map pairs each
-// island with one realm below; realm order here is travel order (1 -> 4).
+// Three floating islands are active realms (About Me, Projects, Connect). A
+// fourth high peak is decorative scenery only; realm order here is travel order.
 
 // Images are globbed from each asset folder below, so dropping a new file in
 // (or removing one) publishes automatically, in natural filename order.
@@ -11,6 +14,39 @@ const loadImages = (modules) =>
   Object.entries(modules)
     .sort(([a], [b]) => naturalCompare(a, b))
     .map(([, src]) => src)
+
+// Every certificate image in src/assets/Workshops becomes a gallery card. The
+// event title is derived from the exact filename so new files publish by just
+// dropping them into that folder.
+const WORKSHOP_CERTIFICATE_MODULES = import.meta.glob(
+  '../assets/Workshops/*.{png,jpg,jpeg,webp}',
+  { eager: true, import: 'default' },
+)
+
+const formatWorkshopEventTitle = (fileName) =>
+  fileName
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .map((word) =>
+      /^[a-z]{1,3}$/i.test(word)
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1),
+    )
+    .join(' ')
+
+export const WORKSHOP_CERTIFICATES = Object.entries(WORKSHOP_CERTIFICATE_MODULES)
+  .sort(([a], [b]) => naturalCompare(a, b))
+  .map(([path, image]) => {
+    const fileName = path.split('/').pop()
+    return {
+      id: fileName.replace(/\.[^.]+$/, ''),
+      eventTitle: formatWorkshopEventTitle(fileName),
+      image,
+      fileName,
+    }
+  })
 
 const SPIRITED_ACRES_IMAGES = loadImages(
   import.meta.glob('../assets/Projects/Spirited-Acres/*.{png,jpg,jpeg,webp}', {
@@ -229,31 +265,34 @@ export const ABOUT_DATA = {
 }
 
 export const WORKSHOPS_DATA = {
-  name: 'Workshops',
-  subtitle: 'Guilds & Hackathons',
+  name: 'Workshops & Certificates',
+  subtitle: 'Guilds, Hackathons & Coursework',
   description:
-    'A chronicle of the guilds, study circles, and hackathons where I turn craft into community — and where the next generation of builders learns to make worlds with code.',
+    'A chronicle of the workshops, hackathons, and hands-on programs where I turn craft into community — and where the next generation of builders learns to make worlds with code.',
   workshops: [
     {
-      id: 'guild-cloud',
-      title: 'The Cloud-Cutting Guild',
-      kind: 'Guild · Monthly',
+      id: 'deploying-ai-edge',
+      title: 'Deploying AI at the Edge',
+      kind: 'Hands-on Workshop',
+      issuer: 'Rajalakshmi Engineering College · Dept. of CSE',
+      date: '27 Jul – 3 Aug 2026',
       summary:
-        'Cut through complexity together: design reviews, handoff rituals, and shared vocabularies for fantasy-grade frontends.',
+        'A two-session hands-on workshop on taking AI models from development all the way to edge deployment.',
+      takeaway:
+        'Model deployment workflow, edge constraints, and shipping inference beyond the notebook.',
+      image: deployingAiCertificate,
     },
     {
-      id: 'guild-motion',
-      title: 'Motion & Meaning Guild',
-      kind: 'Guild · Biweekly',
+      id: 'vmedithon-3',
+      title: 'VMediThon 3.0',
+      kind: 'Hackathon · Team BioForge',
+      issuer: 'VIT Chennai · School of Computer Science and Engineering',
+      date: '15 – 16 Sep 2026',
       summary:
-        'Practices for easing curves and animation as narrative — how to make pixels breathe without begging for attention.',
-    },
-    {
-      id: 'hack-night',
-      title: 'Hacknight: Realm Makers',
-      kind: 'Hackathon · Annual',
-      summary:
-        'A 24-hour sprint where teams ship a tiny interactive realm from napkin sketch to glowing demo.',
+        'A healthcare-focused hackathon building technology at the intersection of health and innovation.',
+      takeaway:
+        'Rapid prototyping, team collaboration, and pitching impactful healthcare solutions.',
+      image: vmedithonCertificate,
     },
   ],
 }
@@ -263,11 +302,9 @@ export const CONNECT_DATA = {
   subtitle: 'Astral Dispatch',
   description:
     'Signals, letters, and ideas that slip past the edge of the map. Send a dispatch and I will answer from the next island over.',
-  email: 'nafeesath@stargazer.dev',
-  socials: [
-    { label: 'GitHub', url: 'https://github.com/' },
-    { label: 'Live Demo', url: 'https://example.com' },
-  ],
+  email: 'nafeesathnawfa@gmail.com',
+  githubUrl: 'https://github.com/NafeesathNawfa',
+  linkedinUrl: 'https://www.linkedin.com/in/nafeesathnawfalhf/',
 }
 
 export const REALMS = [
@@ -292,23 +329,13 @@ export const REALMS = [
     hitInset: '8% 3% 2% 3%',
   },
   {
-    id: 'workshops',
-    name: 'Workshops',
-    subtitle: 'Guilds & Hackathons',
-    islandKey: 'ruins-island',
-    accentTheme: 'cyan',
-    pinPos: { top: '36%', left: '64%' },
-    pinScale: 0.82,
-    hitInset: '14% 3% 34% 37%',
-  },
-  {
     id: 'connect',
     name: 'Connect',
     subtitle: 'Astral Dispatch',
-    islandKey: 'distant-peak',
+    islandKey: 'ruins-island',
     accentTheme: 'emerald',
-    pinPos: { top: '44%', left: '50%' },
-    pinScale: 0.7,
-    hitInset: '44% 37% 0% 38%',
+    pinPos: { top: '36%', left: '64%' },
+    pinScale: 0.82,
+    hitInset: '14% 3% 34% 37%',
   },
 ]

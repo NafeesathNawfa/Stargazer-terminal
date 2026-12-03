@@ -1,55 +1,80 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { PROJECTS, REALMS } from '../data/portfolioData'
+import { PROJECTS, REALMS, WORKSHOP_CERTIFICATES } from '../data/portfolioData'
 import projectsBg from '../assets/Projects/bg-project.jpeg'
+import compassBadgeImg from '../assets/designs/compass-1.jpeg'
+import compassBadgeAltImg from '../assets/designs/compass-2.jpeg'
 import ProjectDetailModal from './ProjectDetailModal'
 import RealmHud from './RealmHud'
 
-const LERP_FACTOR = 0.14
+const LERP_FACTOR = 0.12
 const DRAG_THRESHOLD = 6
-const DETENT_DELAY = 180
+const DETENT_DELAY = 220
+
+const COMPASS_BADGES = [compassBadgeImg, compassBadgeAltImg]
+const pickCompassBadge = (index) => COMPASS_BADGES[Math.abs(index) % COMPASS_BADGES.length]
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
-function WingedDiamondCrest({ selected, positionClass }) {
+const readMaxScroll = (track) => (track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0)
+
+const findNearestIndex = (track, cards) => {
+  if (!track) return 0
+
+  const trackCenter = track.scrollLeft + track.clientWidth / 2
+  let nearest = 0
+  let minDistance = Number.POSITIVE_INFINITY
+
+  cards.forEach((card, index) => {
+    if (!card) return
+    const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - trackCenter)
+    if (distance < minDistance) {
+      minDistance = distance
+      nearest = index
+    }
+  })
+
+  return nearest
+}
+
+const readCardCenterScroll = (track, cards, index) => {
+  const card = cards[index]
+  if (!track || !card) return 0
+  return clamp(card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, 0, readMaxScroll(track))
+}
+
+function CompassCrest({ selected, positionClass, compassSrc }) {
   return (
     <div
-      className={`absolute left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 ${positionClass}`}
+      className={`absolute left-1/2 z-30 flex -translate-x-1/2 items-center ${positionClass}`}
       aria-hidden="true"
     >
-      <span className="h-0.5 w-3 bg-[#E2BA6F]" />
       <span
-        className={`h-4 w-4 rotate-45 ${
-          selected
-            ? 'bg-[#F6E28C] shadow-[0_0_8px_rgba(246,226,140,0.45)]'
-            : 'border border-[#E2BA6F] bg-[#0B1A30]'
+        className={`flex h-5 w-5 items-center justify-center overflow-hidden rounded-full border bg-[#0B1A30] ${
+          selected ? 'border-[#F6E28C] shadow-[0_0_8px_rgba(246,226,140,0.45)]' : 'border-[#E2BA6F]'
         }`}
-      />
-      <span className="h-0.5 w-3 bg-[#E2BA6F]" />
+      >
+        <img
+          src={compassSrc}
+          alt=""
+          className="h-full w-full object-cover mix-blend-lighten scale-110 [mask-image:radial-gradient(circle,black_62%,transparent_95%)]"
+        />
+      </span>
     </div>
   )
 }
 
-function BottomDiamondAnchor({ selected }) {
-  return (
-    <div
-      className={`absolute -bottom-1 left-1/2 z-30 h-3 w-3 -translate-x-1/2 rotate-45 ${
-        selected ? 'bg-[#F6E28C]' : 'border border-[#E2BA6F] bg-[#0B1A30]'
-      }`}
-      aria-hidden="true"
-    />
-  )
-}
-
 function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
+  const compassSrc = pickCompassBadge(index)
+
   return (
     <motion.article
       ref={cardRef}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut', delay: Math.min(index, 5) * 0.06 }}
-      className={`relative flex w-[270px] shrink-0 sm:w-[290px] h-[min(62vh,460px)] ${
-        selected ? 'z-10 md:scale-105' : 'md:scale-95'
+      className={`relative flex w-[260px] shrink-0 sm:w-[276px] h-[min(56vh,430px)] transition-transform duration-300 hover:-translate-y-1.5 ${
+        selected ? 'z-10 scale-[1.04] -translate-y-1' : 'md:scale-95'
       }`}
     >
       <button
@@ -58,7 +83,7 @@ function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
         aria-label={selected ? `Inspect ${project.title}` : `Center ${project.title}`}
         className="group relative flex w-full cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
       >
-        <WingedDiamondCrest selected={selected} positionClass="-top-1" />
+        <CompassCrest selected={selected} positionClass="-top-1" compassSrc={compassSrc} />
 
         {/* Outer triple-layered capsule shell - glow lives here, not on article */}
         <div
@@ -95,24 +120,26 @@ function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
               {project.title}
             </span>
             <span
-              className={`flex h-6 w-6 shrink-0 items-center justify-center border text-xs ${
-                selected
-                  ? 'border-[#E2BA6F] bg-[#0B1A30] text-[#F6E28C]'
-                  : 'border-[#E2BA6F]/70 bg-[#132426] text-[#E2BA6F]'
+              className={`flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border ${
+                selected ? 'border-[#E2BA6F] bg-[#0B1A30]' : 'border-[#E2BA6F]/70 bg-[#0B1A30]'
               }`}
               aria-hidden="true"
             >
-              ✦
+              <img
+                src={compassSrc}
+                alt=""
+                className="h-full w-full object-cover mix-blend-lighten scale-110 [mask-image:radial-gradient(circle,black_62%,transparent_95%)]"
+              />
             </span>
           </div>
 
           {/* Lower summary panel */}
           <div
-            className={`flex min-h-0 flex-1 flex-col items-center justify-between gap-3 rounded-b-full bg-[#0B1A30]/90 px-5 pb-5 pt-5 text-center border ${
+            className={`flex min-h-0 flex-1 flex-col items-center justify-between gap-2.5 rounded-b-full bg-[#0B1A30]/90 px-5 pb-5 pt-6 text-center border ${
               selected ? 'border-[#F6E28C]/75' : 'border-[#E2BA6F]/45'
             }`}
           >
-            <p className="line-clamp-4 text-[12.5px] leading-[17px] text-[#F4EFE6]">{project.shortSummary}</p>
+            <p className="line-clamp-3 text-[12.5px] leading-[17px] text-[#F4EFE6]">{project.shortSummary}</p>
             <span
               className={`transition-all duration-300 ${
                 selected
@@ -124,21 +151,43 @@ function ProjectCapsule({ project, index, selected, onCardClick, cardRef }) {
             </span>
           </div>
         </div>
-
-        <BottomDiamondAnchor selected={selected} />
       </button>
     </motion.article>
+  )
+}
+
+function CertificateCard({ certificate, onOpen }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(certificate)}
+      aria-label={`Enlarge ${certificate.eventTitle} certificate`}
+      className="bg-[#132426]/90 backdrop-blur-md border border-[#E2BA6F]/75 hover:border-[#F6E28C] rounded-xl p-4 shadow-xl flex flex-col gap-3 transition cursor-pointer"
+    >
+      <img
+        src={certificate.image}
+        alt={`${certificate.eventTitle} certificate`}
+        draggable={false}
+        className="aspect-[4/3] w-full object-contain bg-[#0B1A30] rounded-lg border border-[#E2BA6F]/40"
+      />
+      <span className="block font-serif font-semibold text-lg text-[#F6E28C] text-center">
+        {certificate.eventTitle}
+      </span>
+    </button>
   )
 }
 
 export default function ProjectsRealm({ realm, onNavigate }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [inspectedProject, setInspectedProject] = useState(null)
+  const [activeCertificate, setActiveCertificate] = useState(null)
+  const stageRef = useRef(null)
   const trackRef = useRef(null)
   const cardRefs = useRef([])
   const progressRef = useRef(null)
   const targetScrollRef = useRef(0)
   const currentScrollRef = useRef(0)
+  const selectedIndexRef = useRef(0)
   const pointerStartRef = useRef(null)
   const dragMovedRef = useRef(false)
   const isDraggingRef = useRef(false)
@@ -147,51 +196,8 @@ export default function ProjectsRealm({ realm, onNavigate }) {
 
   const nextRealm = REALMS[(REALMS.indexOf(realm) + 1) % REALMS.length]
 
-  const getMaxScroll = useCallback(() => {
-    const track = trackRef.current
-    return track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0
-  }, [])
-
-  const getCardCenterScroll = useCallback(
-    (index) => {
-      const track = trackRef.current
-      const card = cardRefs.current[index]
-      if (!track || !card) return 0
-      return clamp(card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, 0, getMaxScroll())
-    },
-    [getMaxScroll],
-  )
-
-  const getClosestIndex = useCallback(() => {
-    const track = trackRef.current
-    if (!track) return 0
-
-    const trackCenter = track.scrollLeft + track.clientWidth / 2
-    let closest = 0
-    let minDistance = Number.POSITIVE_INFINITY
-
-    cardRefs.current.forEach((card, index) => {
-      if (!card) return
-      const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - trackCenter)
-      if (distance < minDistance) {
-        minDistance = distance
-        closest = index
-      }
-    })
-
-    return closest
-  }, [])
-
-  const scheduleDetent = useCallback(() => {
-    window.clearTimeout(idleTimerRef.current)
-    idleTimerRef.current = window.setTimeout(() => {
-      if (pointerStartRef.current || isDraggingRef.current) return
-      targetScrollRef.current = getCardCenterScroll(getClosestIndex())
-    }, DETENT_DELAY)
-  }, [getCardCenterScroll, getClosestIndex])
-
-  // Single rAF lerp loop: interpolates scroll position, updates the top
-  // progress bar and keeps the centered card highlighted.
+  // The rAF loop is created once and never depends on React state, so hover and
+  // selection changes can never restart or reset the scroll animation.
   useEffect(() => {
     const track = trackRef.current
     if (!track) return undefined
@@ -202,7 +208,7 @@ export default function ProjectsRealm({ realm, onNavigate }) {
     let frame = 0
 
     const tick = () => {
-      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
+      const maxScroll = readMaxScroll(track)
       const target = clamp(targetScrollRef.current, 0, maxScroll)
       const current = currentScrollRef.current
       const next = Math.abs(target - current) < 0.5 ? target : current + (target - current) * LERP_FACTOR
@@ -212,20 +218,11 @@ export default function ProjectsRealm({ realm, onNavigate }) {
         track.scrollLeft = next
       }
 
-      const trackCenter = next + track.clientWidth / 2
-      let closest = 0
-      let minDistance = Number.POSITIVE_INFINITY
-
-      cardRefs.current.forEach((card, index) => {
-        if (!card) return
-        const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - trackCenter)
-        if (distance < minDistance) {
-          minDistance = distance
-          closest = index
-        }
-      })
-
-      setSelectedIndex((previous) => (previous === closest ? previous : closest))
+      const nearest = findNearestIndex(track, cardRefs.current)
+      if (nearest !== selectedIndexRef.current) {
+        selectedIndexRef.current = nearest
+        setSelectedIndex(nearest)
+      }
 
       if (progressRef.current) {
         const percent = maxScroll > 0 ? clamp((next / maxScroll) * 100, 2, 100) : 100
@@ -242,25 +239,43 @@ export default function ProjectsRealm({ realm, onNavigate }) {
     return () => cancelAnimationFrame(frame)
   }, [])
 
-  // Non-passive wheel listener so vertical wheel input glides the track.
+  // Wheel handling lives on the stage container (never on cards), so hovering a
+  // card cannot interrupt the scroll. The listener is attached once.
   useEffect(() => {
-    const track = trackRef.current
-    if (!track) return undefined
+    const stage = stageRef.current
+    if (!stage) return undefined
+
+    const scheduleDetent = () => {
+      window.clearTimeout(idleTimerRef.current)
+      idleTimerRef.current = window.setTimeout(() => {
+        const track = trackRef.current
+        if (!track || pointerStartRef.current || isDraggingRef.current) return
+        targetScrollRef.current = readCardCenterScroll(
+          track,
+          cardRefs.current,
+          findNearestIndex(track, cardRefs.current),
+        )
+      }, DETENT_DELAY)
+    }
 
     const handleWheel = (event) => {
+      const track = trackRef.current
+      if (!track) return
+
+      // Vertical wheel is reserved for page scrolling so the workshops section
+      // below is reachable. Only horizontal intent drives the capsule track.
+      const isHorizontal = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      if (!isHorizontal) return
+
       event.preventDefault()
-      window.clearTimeout(idleTimerRef.current)
-      targetScrollRef.current = clamp(
-        targetScrollRef.current + event.deltaY + event.deltaX,
-        0,
-        getMaxScroll(),
-      )
+      const delta = event.shiftKey ? event.deltaY : event.deltaX
+      targetScrollRef.current = clamp(targetScrollRef.current + delta, 0, readMaxScroll(track))
       scheduleDetent()
     }
 
-    track.addEventListener('wheel', handleWheel, { passive: false })
-    return () => track.removeEventListener('wheel', handleWheel)
-  }, [getMaxScroll, scheduleDetent])
+    stage.addEventListener('wheel', handleWheel, { passive: false })
+    return () => stage.removeEventListener('wheel', handleWheel)
+  }, [])
 
   // Window-level drag tracking keeps clicks intact (no pointer capture) while
   // still allowing pointer drags that travel outside the track.
@@ -274,17 +289,29 @@ export default function ProjectsRealm({ realm, onNavigate }) {
 
       dragMovedRef.current = true
       isDraggingRef.current = true
-      targetScrollRef.current = clamp(start.scroll - deltaX, 0, getMaxScroll())
+
+      const track = trackRef.current
+      if (track) {
+        targetScrollRef.current = clamp(start.scroll - deltaX, 0, readMaxScroll(track))
+      }
     }
 
     const handlePointerUp = () => {
       if (!pointerStartRef.current) return
       pointerStartRef.current = null
+      if (!isDraggingRef.current) return
 
-      if (isDraggingRef.current) {
-        isDraggingRef.current = false
-        scheduleDetent()
-      }
+      isDraggingRef.current = false
+      window.clearTimeout(idleTimerRef.current)
+      idleTimerRef.current = window.setTimeout(() => {
+        const track = trackRef.current
+        if (!track || pointerStartRef.current || isDraggingRef.current) return
+        targetScrollRef.current = readCardCenterScroll(
+          track,
+          cardRefs.current,
+          findNearestIndex(track, cardRefs.current),
+        )
+      }, DETENT_DELAY)
     }
 
     window.addEventListener('pointermove', handlePointerMove)
@@ -297,7 +324,34 @@ export default function ProjectsRealm({ realm, onNavigate }) {
       window.removeEventListener('pointercancel', handlePointerUp)
       window.clearTimeout(idleTimerRef.current)
     }
-  }, [getMaxScroll, scheduleDetent])
+  }, [])
+
+  // Esc closes the certificate preview without disturbing the active project.
+  useEffect(() => {
+    if (!activeCertificate) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setActiveCertificate(null)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeCertificate])
+
+  const commitSelectedIndex = (index) => {
+    if (selectedIndexRef.current === index) return
+    selectedIndexRef.current = index
+    setSelectedIndex(index)
+  }
+
+  const scrollToCard = (index) => {
+    const clamped = clamp(index, 0, PROJECTS.length - 1)
+    commitSelectedIndex(clamped)
+
+    const track = trackRef.current
+    if (!track) return
+    targetScrollRef.current = readCardCenterScroll(track, cardRefs.current, clamped)
+  }
 
   const handlePointerDown = (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -316,26 +370,23 @@ export default function ProjectsRealm({ realm, onNavigate }) {
   const handleCardClick = (index, project) => {
     if (dragMovedRef.current) return
 
-    if (index === selectedIndex) {
+    if (index === selectedIndexRef.current) {
       setInspectedProject(project)
       return
     }
 
-    targetScrollRef.current = getCardCenterScroll(index)
-    scheduleDetent()
+    scrollToCard(index)
   }
 
   const handleProgressClick = (event) => {
     const rect = event.currentTarget.getBoundingClientRect()
     if (rect.width <= 0) return
     const ratio = clamp((event.clientX - rect.left) / rect.width, 0, 1)
-    const index = Math.round(ratio * (PROJECTS.length - 1))
-    targetScrollRef.current = getCardCenterScroll(index)
-    scheduleDetent()
+    scrollToCard(Math.round(ratio * (PROJECTS.length - 1)))
   }
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden flex flex-col justify-between select-none bg-[#0B1A30]">
+    <div className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-[#0B1A30]">
       {/* Softly blurred nocturnal artwork backdrop */}
       <img
         src={projectsBg}
@@ -362,61 +413,147 @@ export default function ProjectsRealm({ realm, onNavigate }) {
         }}
       />
 
-      <RealmHud
-        realm={realm}
-        nextRealm={nextRealm}
-        onBack={() => onNavigate('map')}
-        onNext={() => onNavigate(nextRealm.id)}
-      />
+      {/* ---------- Top: capsule project gallery ---------- */}
+      <section className="relative z-10 flex min-h-screen flex-col justify-between">
+        <RealmHud
+          realm={realm}
+          nextRealm={nextRealm}
+          onBack={() => onNavigate('map')}
+          onNext={() => onNavigate(nextRealm.id)}
+        />
 
-      {/* Top progress scrubber */}
-      <div className="relative z-20 flex shrink-0 justify-center pt-20 sm:pt-24">
-        <button
-          type="button"
-          onClick={handleProgressClick}
-          aria-label="Scroll through projects"
-          className="w-56 sm:w-72 mx-auto mt-2 mb-1 z-20 h-1.5 rounded-full bg-[#F4EFE6]/15 border border-[#E2BA6F]/35 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
-        >
-          <span
-            ref={progressRef}
-            className="block h-full rounded-full bg-gradient-to-r from-[#E2BA6F] via-[#F6E28C] to-[#5BD5EB]"
-            style={{ width: '0%' }}
-          />
-        </button>
-      </div>
+        {/* Top progress scrubber */}
+        <div className="relative z-20 flex shrink-0 justify-center pt-20">
+          <button
+            type="button"
+            onClick={handleProgressClick}
+            aria-label="Scroll through projects"
+            className="w-56 sm:w-72 mx-auto mt-1.5 mb-0 z-20 h-1.5 rounded-full bg-[#F4EFE6]/15 border border-[#E2BA6F]/35 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
+          >
+            <span
+              ref={progressRef}
+              className="block h-full rounded-full bg-gradient-to-r from-[#E2BA6F] via-[#F6E28C] to-[#5BD5EB]"
+              style={{ width: '0%' }}
+            />
+          </button>
+        </div>
 
-      {/* Capsule stage */}
-      <div className="relative z-10 flex min-h-0 flex-1 items-center">
-        <div
-          ref={trackRef}
-          onPointerDown={handlePointerDown}
-          onClickCapture={handleClickCapture}
-          className="relative flex flex-nowrap items-center gap-6 overflow-x-auto overflow-y-hidden px-[calc(50vw-135px)] py-2 touch-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-[calc(50vw-145px)] cursor-grab active:cursor-grabbing"
-        >
-          {PROJECTS.map((project, index) => (
-            <ProjectCapsule
-              key={project.id}
-              project={project}
-              index={index}
-              selected={selectedIndex === index}
-              onCardClick={handleCardClick}
-              cardRef={(el) => {
-                cardRefs.current[index] = el
-              }}
+        {/* Capsule stage */}
+        <div ref={stageRef} className="relative z-10 flex min-h-0 flex-1 items-center">
+          <div
+            ref={trackRef}
+            onPointerDown={handlePointerDown}
+            onClickCapture={handleClickCapture}
+            className="relative flex flex-nowrap items-center gap-6 overflow-x-auto overflow-y-hidden px-[calc(50vw-130px)] py-10 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-[calc(50vw-138px)] sm:py-12 cursor-grab active:cursor-grabbing"
+          >
+            {PROJECTS.map((project, index) => (
+              <ProjectCapsule
+                key={project.id}
+                project={project}
+                index={index}
+                selected={selectedIndex === index}
+                onCardClick={handleCardClick}
+                cardRef={(el) => {
+                  cardRefs.current[index] = el
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Scroll cue into the workshops archive */}
+        <div className="relative z-20 flex shrink-0 justify-center pb-7 pt-2">
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('workshops-certificates')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="group inline-flex cursor-pointer flex-col items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.22em] text-[#E2BA6F]/85 transition-colors hover:text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
+          >
+            <span>↓ Scroll for Workshops &amp; Certificates</span>
+            <span
+              aria-hidden="true"
+              className="h-5 w-px bg-gradient-to-b from-[#F6E28C]/80 to-transparent transition-colors group-hover:from-[#F6E28C]"
+            />
+          </button>
+        </div>
+      </section>
+
+      {/* ---------- Lower: workshops & course certificates ---------- */}
+      <section
+        id="workshops-certificates"
+        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20"
+      >
+        <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#F6E28C] text-center mb-2">
+          Workshops &amp; Certificates
+        </h2>
+        <div className="mx-auto h-px w-24 bg-gradient-to-r from-transparent via-[#E2BA6F] to-transparent" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+          {WORKSHOP_CERTIFICATES.map((certificate) => (
+            <CertificateCard
+              key={certificate.id}
+              certificate={certificate}
+              onOpen={setActiveCertificate}
             />
           ))}
         </div>
-      </div>
+      </section>
 
       <AnimatePresence>
         {inspectedProject && (
           <ProjectDetailModal
-            key={inspectedProject.id}
             project={inspectedProject}
             projects={PROJECTS}
             onSelectProject={setInspectedProject}
             onClose={() => setInspectedProject(null)}
           />
+        )}
+      </AnimatePresence>
+
+      {/* Certificate lightbox */}
+      <AnimatePresence>
+        {activeCertificate && (
+          <motion.div
+            key={activeCertificate.id}
+            className="fixed inset-0 z-50 bg-[#0B1A30]/90 backdrop-blur-md flex items-center justify-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            onClick={() => setActiveCertificate(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeCertificate.eventTitle} certificate preview`}
+          >
+            <button
+              type="button"
+              onClick={() => setActiveCertificate(null)}
+              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F]/60 bg-[#0B1A30]/80 text-2xl text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+              aria-label="Close certificate preview"
+            >
+              ×
+            </button>
+            <div
+              className="flex max-h-full flex-col items-center gap-4"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <motion.img
+                src={activeCertificate.image}
+                alt={`${activeCertificate.eventTitle} certificate`}
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="max-h-[82vh] max-w-[94vw] rounded-lg border border-[#E2BA6F] bg-[#0B1A30] object-contain shadow-2xl"
+              />
+              <p className="font-serif text-xl font-semibold text-[#F6E28C] text-center">
+                {activeCertificate.eventTitle}
+              </p>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

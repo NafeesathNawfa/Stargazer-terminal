@@ -1,98 +1,122 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import leftBgImage from '../assets/bg-1.webp'
 
-// Cloud-veil choreography (seconds):
-//   Phase 1 — Sweep In:  0.42s (easeOut)
-//   Phase 2 — Swap Scene: at ~0.42s (peak coverage)
-//   Phase 3 — Part Open: 0.52s (easeInOut)
-const SWEEP_DURATION = 0.42
-const PART_DURATION = 0.52
-const REDUCED_DURATION = 0.25
+// Diagonal split-curtain choreography (seconds):
+//   Converge: 0.42s → Hold: 0.16s (destination mounts) → Part: 0.42s
+const CLOSE_DURATION = 0.42
+const HOLD_DURATION = 0.16
+const OPEN_DURATION = 0.42
+const REDUCED_DURATION = 0.22
+const EASE = [0.22, 1, 0.36, 1]
 
-function CloudBank({ side, phase, reducedMotion }) {
-  const isLeft = side === 'left'
-  const isSweep = phase === 'sweep'
-  const isPart = phase === 'part'
+function SplitCurtains({ phase, reducedMotion }) {
+  const showCurtain = phase === 'close' || phase === 'hold'
 
-  const x = reducedMotion
-    ? '0%'
-    : isSweep
-      ? [isLeft ? '-85%' : '85%', '0%']
-      : isPart
-        ? ['0%', isLeft ? '-90%' : '90%']
-        : '0%'
+  const panelDuration = reducedMotion
+    ? REDUCED_DURATION
+    : phase === 'hold'
+      ? 0.01
+      : phase === 'close'
+        ? CLOSE_DURATION
+        : OPEN_DURATION
 
-  const opacity = reducedMotion
-    ? isSweep
-      ? [0, 1]
-      : isPart
-        ? [1, 0]
-        : 1
-    : isSweep
-      ? [0, 1]
-      : isPart
-        ? [1, 0]
-        : 1
+  const leftMotion = reducedMotion
+    ? {
+        initial: { x: '0%', opacity: 0 },
+        animate: { x: '0%', opacity: showCurtain ? 1 : 0 },
+      }
+    : {
+        initial: { x: '-100%' },
+        animate: { x: showCurtain ? '0%' : '-100%' },
+      }
 
-  const duration = reducedMotion ? REDUCED_DURATION : isSweep ? SWEEP_DURATION : PART_DURATION
-  const ease = isSweep ? 'easeOut' : 'easeInOut'
+  const rightMotion = reducedMotion
+    ? {
+        initial: { x: '0%', opacity: 0 },
+        animate: { x: '0%', opacity: showCurtain ? 1 : 0 },
+      }
+    : {
+        initial: { x: '100%' },
+        animate: { x: showCurtain ? '0%' : '100%' },
+      }
 
   return (
-    <motion.div
-      className={`absolute -top-[15vh] h-[130vh] w-[75vw] ${isLeft ? '-left-[10vw]' : '-right-[10vw]'}`}
-      initial={false}
-      animate={{ x, opacity }}
-      transition={{ duration, ease }}
-    >
-      <div
-        className="absolute inset-0 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, #F4FBFE 0%, #BEE6FA 42%, rgba(140,205,242,0.55) 68%, transparent 82%)',
-        }}
-      />
-      <div
-        className={`absolute top-[10%] h-[80%] w-[80%] blur-2xl ${isLeft ? 'left-[5%]' : 'right-[5%]'}`}
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(244,251,254,0.98) 0%, rgba(190,230,250,0.85) 45%, rgba(140,205,242,0.35) 72%, transparent 85%)',
-        }}
-      />
-      <div
-        className={`absolute top-[15%] h-[70%] w-[55%] blur-2xl ${isLeft ? 'right-[-5%]' : 'left-[-5%]'}`}
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(244,251,254,0.95) 0%, rgba(190,230,250,0.75) 50%, transparent 78%)',
-        }}
-      />
-      <div
-        className={`absolute -top-[5%] h-[45%] w-[60%] blur-3xl ${isLeft ? 'right-[10%]' : 'left-[10%]'}`}
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(244,251,254,0.9) 0%, rgba(190,230,250,0.6) 55%, transparent 80%)',
-        }}
-      />
-      <div
-        className={`absolute bottom-[0%] h-[45%] w-[65%] blur-3xl ${isLeft ? 'right-[5%]' : 'left-[5%]'}`}
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(190,230,250,0.9) 0%, rgba(140,205,242,0.5) 55%, transparent 82%)',
-        }}
-      />
-      <div
-        className={`absolute top-[25%] h-[50%] w-[45%] blur-2xl ${isLeft ? '-right-[15%]' : '-left-[15%]'}`}
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(244,251,254,0.85) 0%, rgba(190,230,250,0.5) 60%, transparent 85%)',
-        }}
-      />
-    </motion.div>
+    <>
+      {/* Top-left curtain — nocturnal astral artwork on night-blue spruce */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+        style={{ clipPath: 'polygon(0 0, 64% 0, 36% 100%, 0 100%)' }}
+        initial={leftMotion.initial}
+        animate={leftMotion.animate}
+        transition={{ duration: panelDuration, ease: EASE }}
+      >
+        <img
+          src={leftBgImage}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(155deg, rgba(11, 26, 48, 0.72) 0%, rgba(19, 36, 38, 0.85) 100%)',
+          }}
+        />
+      </motion.div>
+
+      {/* Bottom-right curtain — celadon & dusty hijab-sage */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+        style={{ clipPath: 'polygon(64% 0, 100% 0, 100% 100%, 36% 100%)' }}
+        initial={rightMotion.initial}
+        animate={rightMotion.animate}
+        transition={{ duration: panelDuration, ease: EASE }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(155deg, #8AA39F 0%, #4E8B7C 100%)' }}
+        />
+      </motion.div>
+
+      {/* Luminous gold seam — flashes in as the panels meet, fades as they part */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50 h-full w-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+      >
+        <motion.line
+          x1="64"
+          y1="0"
+          x2="36"
+          y2="100"
+          vectorEffect="non-scaling-stroke"
+          stroke="#F6E28C"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          className="drop-shadow-[0_0_12px_rgba(246,226,140,0.85)]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: phase === 'hold' ? 1 : 0 }}
+          transition={{
+            duration: reducedMotion ? 0.01 : phase === 'hold' ? 0.08 : 0.24,
+            ease: 'easeOut',
+          }}
+        />
+      </svg>
+    </>
   )
 }
 
 export default function CloudTransition({ isActive, onMidSwap, onComplete }) {
   const reducedMotion = useReducedMotion()
-  const [phase, setPhase] = useState('sweep')
+  const [phase, setPhase] = useState('close')
 
   const onMidSwapRef = useRef(onMidSwap)
   const onCompleteRef = useRef(onComplete)
@@ -108,55 +132,32 @@ export default function CloudTransition({ isActive, onMidSwap, onComplete }) {
   useEffect(() => {
     if (!isActive) return undefined
 
-    const midDelay = (reducedMotion ? REDUCED_DURATION : SWEEP_DURATION) * 1000
-    const doneDelay =
-      (reducedMotion ? REDUCED_DURATION : SWEEP_DURATION + PART_DURATION) * 1000
+    const closeDuration = reducedMotion ? REDUCED_DURATION : CLOSE_DURATION
+    const openDuration = reducedMotion ? REDUCED_DURATION : OPEN_DURATION
 
-    const midTimer = setTimeout(() => {
-      if (reducedMotion) {
-        onMidSwapRef.current?.()
-        return
-      }
-      setPhase('part')
+    // Panels meet — swap the destination screen underneath at peak coverage.
+    const meetTimer = setTimeout(() => {
+      setPhase('hold')
       onMidSwapRef.current?.()
-    }, midDelay)
+    }, closeDuration * 1000)
+
+    const openTimer = setTimeout(() => {
+      setPhase('open')
+    }, (closeDuration + HOLD_DURATION) * 1000)
 
     const doneTimer = setTimeout(() => {
       setPhase('done')
       onCompleteRef.current?.()
-    }, doneDelay)
+    }, (closeDuration + HOLD_DURATION + openDuration) * 1000)
 
     return () => {
-      clearTimeout(midTimer)
+      clearTimeout(meetTimer)
+      clearTimeout(openTimer)
       clearTimeout(doneTimer)
     }
   }, [isActive, reducedMotion])
 
   if (!isActive) return null
 
-  return (
-    <div
-      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
-      aria-hidden="true"
-    >
-      <motion.div
-        className="absolute inset-0"
-        initial={false}
-        animate={{
-          opacity: phase === 'sweep' ? [0, 1] : phase === 'part' ? [1, 0] : 0,
-        }}
-        transition={{
-          duration: reducedMotion ? REDUCED_DURATION : phase === 'sweep' ? SWEEP_DURATION : PART_DURATION,
-          ease: phase === 'sweep' ? 'easeOut' : 'easeInOut',
-        }}
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 70% at 50% 50%, rgba(244,251,254,0.95) 0%, rgba(190,230,250,0.75) 45%, rgba(140,205,242,0.35) 75%, transparent 100%)',
-        }}
-      />
-
-      <CloudBank side="left" phase={phase} reducedMotion={reducedMotion} />
-      <CloudBank side="right" phase={phase} reducedMotion={reducedMotion} />
-    </div>
-  )
+  return <SplitCurtains phase={phase} reducedMotion={reducedMotion} />
 }

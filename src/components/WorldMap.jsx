@@ -9,8 +9,7 @@ import {
 import { REALMS } from '../data/portfolioData'
 import CloudTransition from './CloudTransition'
 import ProjectsRealm from './ProjectsRealm'
-import AboutRealm from './AboutRealm'
-import WorkshopsRealm from './WorkshopsRealm'
+import AboutMeRealm from './AboutMeRealm'
 import ConnectRealm from './ConnectRealm'
 import bgImage from '../assets/bg.png'
 import lastIsland from '../assets/islands/last-island.png'
@@ -550,7 +549,11 @@ export default function WorldMap({ onReplayIntro }) {
   }
 
   return (
-    <div className="relative h-screen w-screen select-none overflow-hidden bg-[#8CCDF2]">
+    <div
+      className={`relative w-screen select-none bg-[#8CCDF2] ${
+        activeRealm === 'map' ? 'h-screen overflow-hidden' : 'min-h-screen'
+      }`}
+    >
       {activeRealm === 'map' ? (
         <>
           <motion.div
@@ -571,24 +574,17 @@ export default function WorldMap({ onReplayIntro }) {
             {/* Winding sky-paths sit above the sky but below every island. */}
             <SkyPaths reducedMotion={reducedMotion} activeIndex={skyActiveIndex} />
 
-            {/* 2. Island 4 — high center-right peak (Connect). */}
+            {/* 2. Island 4 — high center-right peak. Decorative scenery only:
+                it floats for depth and is not clickable. */}
             <ParallaxLayer
               {...sharedLayerProps}
               shift={9}
               zIndex={10}
               image={lastIsland}
-              layerClass="top-[7%] right-[20%] w-[24vw] min-w-[220px] max-w-[360px] aspect-[7/4]"
+              layerClass="top-[7%] right-[20%] w-[24vw] min-w-[220px] max-w-[360px] aspect-[7/4] pointer-events-none"
               imageClass="opacity-90"
               floatY={[-4, 4, 7.5]}
-              realm={realmById('connect')}
-              isActive={lastArrived === 'connect'}
-            >
-              <WaypointPin
-                realm={realmById('connect')}
-                isActive={lastArrived === 'connect'}
-                onSelect={handleNavigate}
-              />
-            </ParallaxLayer>
+            />
 
             {/* 3. clouds-2 — soft mid-sky mist behind the ruins and peak. */}
             <ParallaxLayer
@@ -614,7 +610,7 @@ export default function WorldMap({ onReplayIntro }) {
               naturalHeight
             />
 
-            {/* 4. Island 3 — upper-left ruined arch (Workshops). */}
+            {/* 4. Island 3 — upper-left ruined arch (Connect). */}
             <ParallaxLayer
               {...sharedLayerProps}
               shift={22}
@@ -622,12 +618,12 @@ export default function WorldMap({ onReplayIntro }) {
               image={midgroundIsland}
               layerClass="top-[14%] left-[3%] w-[36vw] min-w-[300px] max-w-[520px] aspect-[7/4]"
               floatY={[-7, 7, 5.8]}
-              realm={realmById('workshops')}
-              isActive={lastArrived === 'workshops'}
+              realm={realmById('connect')}
+              isActive={lastArrived === 'connect'}
             >
               <WaypointPin
-                realm={realmById('workshops')}
-                isActive={lastArrived === 'workshops'}
+                realm={realmById('connect')}
+                isActive={lastArrived === 'connect'}
                 onSelect={handleNavigate}
               />
             </ParallaxLayer>
@@ -682,16 +678,19 @@ export default function WorldMap({ onReplayIntro }) {
       ) : (
         <>
           {activeRealm === 'about' && (
-            <AboutRealm realm={realmById('about')} onNavigate={handleNavigate} />
+            <AboutMeRealm
+              onBackToMap={() => handleNavigate('map')}
+              onNavigateRealm={handleNavigate}
+            />
           )}
           {activeRealm === 'projects' && (
             <ProjectsRealm realm={realmById('projects')} onNavigate={handleNavigate} />
           )}
-          {activeRealm === 'workshops' && (
-            <WorkshopsRealm realm={realmById('workshops')} onNavigate={handleNavigate} />
-          )}
           {activeRealm === 'connect' && (
-            <ConnectRealm realm={realmById('connect')} onNavigate={handleNavigate} />
+            <ConnectRealm
+              onBackToMap={() => handleNavigate('map')}
+              onNavigateRealm={handleNavigate}
+            />
           )}
         </>
       )}
@@ -700,7 +699,7 @@ export default function WorldMap({ onReplayIntro }) {
         <button
           type="button"
           onClick={onReplayIntro}
-          className="absolute left-5 top-5 z-[60] inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#E2BA6F]/60 bg-[#0B1A30]/80 px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#E2BA6F] backdrop-blur-md transition-colors hover:bg-[#0B1A30] hover:text-[#F6E28C] sm:left-7 sm:top-7"
+          className="absolute left-5 top-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#E2BA6F]/60 bg-[#0B1A30]/80 px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.2em] text-[#E2BA6F] backdrop-blur-md transition-colors hover:bg-[#0B1A30] hover:text-[#F6E28C] sm:left-7 sm:top-7"
         >
           <svg
             viewBox="0 0 24 24"

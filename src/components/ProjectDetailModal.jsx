@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { PROJECTS } from '../data/portfolioData'
+import compassBadgeImg from '../assets/designs/compass-1.jpeg'
+import compassBadgeAltImg from '../assets/designs/compass-2.jpeg'
+
+const COMPASS_BADGES = [compassBadgeImg, compassBadgeAltImg]
 
 function CornerFlourish({ className = '' }) {
   return (
@@ -12,23 +16,24 @@ function CornerFlourish({ className = '' }) {
   )
 }
 
-function AstrolabeWatermark() {
+function CompassMedallion({ src = compassBadgeImg, className = '' }) {
   return (
-    <svg viewBox="0 0 120 120" className="h-20 w-20" fill="none" aria-hidden="true">
-      <circle cx="60" cy="60" r="54" stroke="currentColor" strokeWidth="0.8" />
-      <circle cx="60" cy="60" r="42" stroke="currentColor" strokeWidth="0.8" />
-      <circle cx="60" cy="60" r="30" stroke="currentColor" strokeWidth="0.8" />
-      <circle cx="60" cy="60" r="6" fill="currentColor" />
-      <path d="M60 6V114M6 60H114" stroke="currentColor" strokeWidth="0.6" />
-      <path d="M18 18L102 102M102 18L18 102" stroke="currentColor" strokeWidth="0.6" />
-      <path d="M60 22L76 60L60 98L44 60Z" stroke="currentColor" strokeWidth="0.7" />
-    </svg>
+    <span
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30] ring-2 ring-[#F6E28C]/50 shadow-xl ${className}`}
+      aria-hidden="true"
+    >
+      <img
+        src={src}
+        alt=""
+        className="h-full w-full object-cover mix-blend-lighten scale-110"
+      />
+    </span>
   )
 }
 
 function LaurelWatermark() {
   return (
-    <svg viewBox="0 0 140 70" className="h-14 w-28" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 140 70" className="h-6 w-12" fill="none" aria-hidden="true">
       <path d="M12 58C30 34 62 22 120 26" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <path d="M128 58C110 34 78 22 20 26" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <path d="M28 48C34 40 44 36 58 36" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
@@ -37,26 +42,18 @@ function LaurelWatermark() {
   )
 }
 
-function CompassWaxSeal() {
+function CompassWaxSeal({ src = compassBadgeImg, className = '' }) {
   return (
-    <svg viewBox="0 0 120 120" className="h-20 w-20" fill="none" aria-hidden="true">
-      <defs>
-        <radialGradient id="waxGold" cx="40%" cy="35%" r="70%">
-          <stop offset="0%" stopColor="#F6E28C" />
-          <stop offset="55%" stopColor="#E2BA6F" />
-          <stop offset="100%" stopColor="#C79A4A" />
-        </radialGradient>
-      </defs>
-      <circle cx="60" cy="60" r="54" fill="url(#waxGold)" />
-      <circle cx="60" cy="60" r="46" stroke="#132426" strokeOpacity="0.45" strokeWidth="1.2" />
-      <circle cx="60" cy="60" r="36" stroke="#5BD5EB" strokeOpacity="0.9" strokeWidth="1.4" />
-      <circle cx="60" cy="60" r="22" stroke="#132426" strokeOpacity="0.55" strokeWidth="1" />
-      <path d="M60 18L68 52L60 58L52 52Z" fill="#132426" opacity="0.9" />
-      <path d="M60 102L52 68L60 62L68 68Z" fill="#F4EFE6" opacity="0.95" />
-      <path d="M18 60L52 52L58 60L52 68Z" fill="#132426" opacity="0.85" />
-      <path d="M102 60L68 68L62 60L68 52Z" fill="#F4EFE6" opacity="0.95" />
-      <circle cx="60" cy="60" r="6" fill="#5BD5EB" />
-    </svg>
+    <span
+      className={`pointer-events-none absolute z-30 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30] ring-2 ring-[#F6E28C]/50 shadow-xl sm:h-24 sm:w-24 ${className}`}
+      aria-hidden="true"
+    >
+      <img
+        src={src}
+        alt=""
+        className="h-full w-full object-cover mix-blend-lighten scale-110"
+      />
+    </span>
   )
 }
 
@@ -73,10 +70,22 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [activeImageIdx, setActiveImageIdx] = useState(0)
   const [isPortrait, setIsPortrait] = useState(() => project?.orientation === 'portrait')
+  const [trackedProjectId, setTrackedProjectId] = useState(project?.id)
+
+  // Reset dossier-local state synchronously during render when the parent swaps
+  // projects, so no stale image or lightbox can flash between the two.
+  if (project?.id !== trackedProjectId) {
+    setTrackedProjectId(project?.id)
+    setActiveImageIdx(0)
+    setLightboxOpen(false)
+    setIsPortrait(project?.orientation === 'portrait')
+  }
 
   const projectList = projects.length > 0 ? projects : PROJECTS
   const currentIndex = projectList.findIndex((p) => p.id === project?.id)
   const safeIndex = currentIndex >= 0 ? currentIndex : 0
+  const sealCompassSrc = COMPASS_BADGES[safeIndex % COMPASS_BADGES.length]
+  const watermarkCompassSrc = COMPASS_BADGES[(safeIndex + 1) % COMPASS_BADGES.length]
   const prevProject = projectList[(safeIndex - 1 + projectList.length) % projectList.length]
   const nextProject = projectList[(safeIndex + 1) % projectList.length]
   const displayIndex = safeIndex + 1
@@ -178,7 +187,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0B1A30]/85 p-4 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0B1A30]/85 p-4 backdrop-blur-sm sm:p-6 lg:px-20"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -213,6 +222,46 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
           className="pointer-events-none absolute -top-4 left-1/3 z-30 h-8 w-28 -rotate-6 -translate-x-1/2 border border-[#F6E28C]/30 bg-[#5BD5EB]/45 shadow-sm backdrop-blur-[1px]"
         />
 
+        {/* Side project navigation — cycles the dossier archive with wrap-around */}
+        <button
+          type="button"
+          onClick={() => selectProject(prevProject)}
+          aria-label="Previous project"
+          className="absolute left-2 top-1/2 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-[0_0_20px_rgba(11,26,48,0.65)] transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:-left-6 sm:h-11 sm:w-11 lg:-left-14"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 5 8 12l7 7" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => selectProject(nextProject)}
+          aria-label="Next project"
+          className="absolute right-2 top-1/2 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-[0_0_20px_rgba(11,26,48,0.65)] transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:-right-6 sm:h-11 sm:w-11 lg:-right-14"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -239,7 +288,15 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
               ×
             </button>
 
-            <div className="min-h-0 flex-1 overflow-y-auto pr-2">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={project.id}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -14 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+                className="min-h-0 flex-1 overflow-y-auto pr-2"
+              >
               {isPortrait ? (
                 <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-7">
                   <div className="flex flex-col lg:col-span-4">
@@ -447,47 +504,48 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
                   </div>
                 </div>
               )}
-            </div>
+              </motion.div>
+            </AnimatePresence>
 
-            <div className="relative shrink-0 border-t border-dashed border-[#132426]/35 pt-3">
-              <div className="relative flex items-center justify-center gap-4 sm:justify-between">
-                <div className="hidden items-center gap-2 text-[#8AA39F]/55 md:flex">
-                  <AstrolabeWatermark />
-                  <LaurelWatermark />
-                </div>
-
-                <div className="z-20 mx-auto flex items-center gap-3 text-[#132426]/80">
-                  <button
-                    type="button"
-                    onClick={() => selectProject(prevProject)}
-                    className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.2em] transition-colors hover:text-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#132426]"
-                  >
-                    ← Prev
-                  </button>
-                  <span className="flex items-center gap-1.5" aria-hidden="true">
-                    {projectList.map((p, i) => (
-                      <span
-                        key={p.id}
-                        className={`h-2 w-2 rotate-45 border border-[#132426]/40 ${i === safeIndex ? 'bg-[#132426]' : 'bg-transparent'}`}
-                      />
-                    ))}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => selectProject(nextProject)}
-                    className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.2em] transition-colors hover:text-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#132426]"
-                  >
-                    Next →
-                  </button>
-                </div>
-
-                <div className="hidden h-12 w-20 md:block" aria-hidden="true" />
-                {project.showSeal !== false && (
-                  <div className="pointer-events-none absolute -bottom-5 -right-2 z-30">
-                    <CompassWaxSeal />
-                  </div>
-                )}
+            <div className="relative flex w-full shrink-0 items-center justify-center border-t border-dashed border-[#132426]/35 pt-3">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-3 hidden items-center gap-2 text-[#8AA39F]/55 md:flex"
+              >
+                <CompassMedallion src={sealCompassSrc} className="h-9 w-9" />
+                <LaurelWatermark />
               </div>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-24 hidden items-center gap-2 text-[#8AA39F]/55 md:flex"
+              >
+                <CompassMedallion src={watermarkCompassSrc} className="h-9 w-9" />
+                <LaurelWatermark />
+              </div>
+
+              <div className="relative z-20 mx-auto flex items-center justify-center gap-2.5">
+                {projectList.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => selectProject(p)}
+                    aria-label={`Go to ${p.title}`}
+                    aria-current={i === safeIndex ? 'true' : undefined}
+                    className="flex cursor-pointer items-center justify-center p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#132426]"
+                  >
+                    <span
+                      className={`block h-2 w-2 rotate-45 border border-[#132426]/40 ${
+                        i === safeIndex ? 'bg-[#132426]' : 'bg-transparent'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              {project.showSeal !== false && (
+                <CompassWaxSeal src={sealCompassSrc} className="-bottom-5 -right-2 sm:-bottom-6 sm:-right-3" />
+              )}
             </div>
           </div>
         </motion.div>
