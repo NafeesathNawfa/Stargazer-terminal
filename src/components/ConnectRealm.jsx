@@ -121,7 +121,7 @@ function MailIcon() {
 }
 
 const CHANNEL_CARD_CLASSES =
-  'rounded-full bg-[#0B1A30] border-2 border-[#E2BA6F] ring-1 ring-[#F6E28C]/35 px-6 sm:px-8 py-4 sm:py-5 shadow-[0_14px_34px_rgba(11,26,48,0.45)] hover:border-[#F6E28C] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-4'
+  'rounded-full bg-[#0B1A30] border-2 border-[#E2BA6F] ring-1 ring-[#F6E28C]/35 px-4 sm:px-8 py-3.5 sm:py-5 shadow-[0_14px_34px_rgba(11,26,48,0.45)] hover:border-[#F6E28C] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-3 sm:gap-4'
 
 export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
   const reducedMotion = useReducedMotion()
@@ -165,7 +165,7 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full select-none flex-col justify-between overflow-hidden bg-[#0B1A30] p-3 sm:p-4 lg:h-screen lg:overflow-hidden lg:p-5">
+    <div className="relative flex min-h-[100dvh] w-full select-none flex-col justify-between overflow-x-hidden bg-[#0B1A30] p-2.5 sm:p-4 lg:h-[100dvh] lg:overflow-hidden lg:p-5">
       {/* ---------- Left plane: nocturnal astral artwork ---------- */}
       <img
         src={leftBgImage}
@@ -249,7 +249,7 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
         <CornerFlourish className="bottom-0 right-0" rotation={180} />
         <CornerFlourish className="bottom-0 left-0" rotation={270} />
 
-        <div className="relative flex flex-1 flex-col justify-between rounded-sm border border-[#E2BA6F]/60 p-4 sm:p-5 lg:p-6">
+        <div className="relative flex flex-1 flex-col justify-between gap-5 rounded-sm border border-[#E2BA6F]/60 p-3 sm:p-5 lg:p-6">
           {/* ---------- Top HUD ---------- */}
           <RealmHeader
             activeRealm="connect"
@@ -264,21 +264,21 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
             initial={reducedMotion ? undefined : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="relative z-10 my-auto grid min-h-0 grid-cols-1 items-center gap-8 lg:grid-cols-12"
+            className="relative z-10 my-auto grid min-h-0 grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12"
           >
             {/* Left column — heading, status & intro */}
-            <section className="flex flex-col items-start gap-3.5 pl-2 sm:pl-4 lg:col-span-5">
-              <h1 className="flex items-center gap-2.5 font-serif text-3xl font-bold tracking-wide text-[#F6E28C] drop-shadow-[0_2px_10px_rgba(11,26,48,0.8)] sm:text-4xl lg:text-[42px]">
+            <section className="flex flex-col items-start gap-3.5 px-1 sm:pl-4 lg:col-span-5">
+              <h1 className="flex items-center gap-2.5 font-serif text-2xl font-bold tracking-wide text-[#F6E28C] drop-shadow-[0_2px_10px_rgba(11,26,48,0.8)] sm:text-4xl lg:text-[42px]">
                 LET’S CONNECT
                 <StarDiamond />
               </h1>
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E2BA6F]/80 bg-[#132426]/95 px-3.5 py-1 shadow-md">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E2BA6F]/80 bg-[#132426]/95 px-3 py-1 shadow-md sm:px-3.5">
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 shrink-0 rounded-full bg-[#5BD5EB] shadow-[0_0_8px_rgba(91,213,235,0.95)]"
                 />
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F6E28C]">
+                <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F6E28C] sm:text-[11px] sm:tracking-[0.16em]">
                   OPEN TO COLLABORATIONS &amp; INTERNSHIPS
                 </span>
               </div>
@@ -290,7 +290,7 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
             </section>
 
             {/* Right column — sculpted channel pills */}
-            <section className="flex flex-col items-end justify-center gap-4 pr-2 sm:gap-5 sm:pr-6 lg:col-span-7">
+            <section className="flex flex-col items-center justify-center gap-4 px-1 sm:gap-5 sm:pr-6 lg:col-span-7 lg:items-end">
               <div className="flex w-full max-w-lg flex-col gap-4">
                 <a
                   href={CONNECT_DATA.githubUrl}
@@ -364,11 +364,11 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
           </motion.main>
 
           {/* ---------- Bottom realm switchers ---------- */}
-          <footer className="relative z-20 flex items-center justify-between gap-3">
+          <footer className="relative z-20 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => onNavigateRealm?.('about')}
-              className="cursor-pointer whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+              className="cursor-pointer whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-3.5 py-1.5 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:px-5 sm:py-2"
             >
               ← About Me
             </button>
@@ -376,7 +376,7 @@ export default function ConnectRealm({ onBackToMap, onNavigateRealm }) {
             <button
               type="button"
               onClick={() => onNavigateRealm?.('projects')}
-              className="cursor-pointer whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+              className="cursor-pointer whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-3.5 py-1.5 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:px-5 sm:py-2"
             >
               Projects Realm →
             </button>

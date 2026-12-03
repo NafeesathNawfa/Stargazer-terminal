@@ -201,7 +201,7 @@ function CharacterHalo({ reducedMotion }) {
     <svg
       viewBox="0 0 360 360"
       aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2"
+      className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 sm:h-[380px] sm:w-[380px] lg:h-[400px] lg:w-[400px]"
     >
       <defs>
         <radialGradient id="character-halo-glow" cx="50%" cy="50%" r="50%">
@@ -288,7 +288,7 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between bg-[#0B1A30] p-3 select-none sm:p-4 lg:h-screen lg:overflow-hidden lg:p-5">
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden flex flex-col justify-between bg-[#0B1A30] p-2.5 select-none sm:p-4 lg:h-[100dvh] lg:overflow-hidden lg:p-5">
       {/* ---------- Left plane: nocturnal astral artwork ---------- */}
       <img
         src={leftBgImage}
@@ -410,20 +410,20 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
           {/* ---------- Three-column stage ---------- */}
           <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [scrollbar-width:none] lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-4 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
             {/* Left column — title & glassmorphic bio */}
-            <section className="flex min-w-0 shrink-0 flex-col gap-4 p-3 lg:col-span-5 lg:min-h-0 lg:overflow-y-auto [&::-webkit-scrollbar]:hidden">
+            <section className="flex min-w-0 shrink-0 flex-col gap-4 p-1.5 sm:p-3 lg:col-span-5 lg:min-h-0 lg:overflow-y-auto [&::-webkit-scrollbar]:hidden">
               <div>
-                <h1 className="flex items-center gap-2.5 font-serif font-bold text-3xl text-[#F6E28C] drop-shadow-[0_2px_10px_rgba(11,26,48,0.85)] sm:text-4xl">
+                <h1 className="flex items-center gap-2 font-serif font-bold text-2xl text-[#F6E28C] drop-shadow-[0_2px_10px_rgba(11,26,48,0.85)] sm:gap-2.5 sm:text-4xl">
                   <svg
                     viewBox="0 0 24 24"
                     aria-hidden="true"
-                    className="h-6 w-6 shrink-0 text-[#5BD5EB] drop-shadow-[0_0_9px_rgba(91,213,235,0.85)]"
+                    className="h-5 w-5 shrink-0 text-[#5BD5EB] drop-shadow-[0_0_9px_rgba(91,213,235,0.85)] sm:h-6 sm:w-6"
                     fill="currentColor"
                   >
                     <path d="M12 0 14.4 9.6 24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4Z" />
                   </svg>
                   NAFEESATH NAWFA
                 </h1>
-                <p className="mt-2.5 inline-flex items-center rounded-full border border-[#5BD5EB]/55 bg-[#0B1A30]/75 px-3 py-1 font-sans text-[9px] uppercase tracking-[0.2em] text-[#5BD5EB] backdrop-blur-sm sm:text-[10px] sm:tracking-[0.22em]">
+                <p className="mt-2.5 inline-flex max-w-full items-center rounded-full border border-[#5BD5EB]/55 bg-[#0B1A30]/75 px-3 py-1 font-sans text-[9px] uppercase tracking-[0.16em] text-[#5BD5EB] backdrop-blur-sm sm:text-[10px] sm:tracking-[0.22em]">
                   Architect of Astral Realms • Engineering Student
                 </p>
               </div>
@@ -466,24 +466,24 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
             </section>
 
             {/* Center column — hero character over the seam */}
-            <section className="relative flex min-w-0 w-full shrink-0 flex-col items-center justify-center lg:col-span-3">
+            <section className="relative flex min-w-0 w-full shrink-0 flex-col items-center justify-center py-4 lg:col-span-3 lg:py-0">
               <div className="relative flex h-full min-h-0 w-full items-center justify-center">
                 <CharacterHalo reducedMotion={reducedMotion} />
                 <img
                   src={characterPhoto}
                   alt="Nafeesath Nawfa"
                   draggable={false}
-                  className="relative z-10 h-auto max-h-[460px] w-64 max-w-full select-none object-contain drop-shadow-2xl sm:w-72 md:w-80"
+                  className="relative z-10 h-auto max-h-[340px] w-52 max-w-full select-none object-contain drop-shadow-2xl sm:max-h-[460px] sm:w-72 md:w-80"
                 />
               </div>
             </section>
 
             {/* Right column — trait relics & primary tools, vertically centered */}
-            <section className="z-20 my-auto flex h-full min-w-0 shrink-0 flex-col items-end justify-center gap-5 p-3 lg:col-span-4 lg:min-h-0 lg:overflow-y-auto [&::-webkit-scrollbar]:hidden">
+            <section className="z-20 my-auto flex h-full min-w-0 shrink-0 flex-col items-center justify-center gap-4 p-1.5 sm:gap-5 sm:p-3 lg:col-span-4 lg:min-h-0 lg:items-end lg:overflow-y-auto [&::-webkit-scrollbar]:hidden">
               {/* Trait relic card */}
-              <div className="relative w-full max-w-sm rounded-[26px] border-2 border-[#E2BA6F]/85 bg-[#132426]/95 p-4 shadow-xl backdrop-blur-md">
+              <div className="relative w-full max-w-sm rounded-[22px] border-2 border-[#E2BA6F]/85 bg-[#132426]/95 p-4 shadow-xl backdrop-blur-md sm:rounded-[26px]">
                 <motion.span
-                  className="absolute -right-3 -top-3 z-10 block"
+                  className="absolute -right-1.5 -top-2 z-10 block sm:-right-3 sm:-top-3"
                   animate={reducedMotion ? undefined : { y: [0, -5, 0], rotate: [0, 8, 0] }}
                   transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
                 >
@@ -506,16 +506,16 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
               </div>
 
               {/* PRIMARY TOOLS relic card */}
-              <div className="w-full max-w-sm self-end rounded-xl border-2 border-[#E2BA6F] bg-[#0B1A30]/85 p-4 shadow-xl backdrop-blur-md sm:p-5">
+              <div className="w-full max-w-sm self-center rounded-xl border-2 border-[#E2BA6F] bg-[#0B1A30]/85 p-3.5 shadow-xl backdrop-blur-md sm:p-5 lg:self-end">
                 <p className="mb-3 flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#F6E28C]">
                   <span aria-hidden="true" className="h-2 w-2 shrink-0 rotate-45 bg-[#5BD5EB]" />
                   Primary Tools
                 </p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   {PRIMARY_TOOLS.map((tool) => (
                     <span
                       key={tool.id}
-                      className="flex items-center gap-3 rounded-lg border border-[#E2BA6F]/70 bg-[#132426]/95 px-4 py-3 shadow-md transition hover:border-[#F6E28C]"
+                      className="flex items-center gap-2.5 rounded-lg border border-[#E2BA6F]/70 bg-[#132426]/95 px-3 py-2.5 shadow-md transition hover:border-[#F6E28C] sm:gap-3 sm:px-4 sm:py-3"
                     >
                       <tool.Logo />
                       <span className="text-sm font-medium text-[#F4EFE6] sm:text-base">
@@ -529,11 +529,11 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
           </main>
 
           {/* ---------- Bottom realm switchers ---------- */}
-          <footer className="relative z-20 flex items-center justify-between gap-3">
+          <footer className="relative z-20 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               onClick={onBackToMap}
-              className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-3.5 py-1.5 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:gap-2 sm:px-5 sm:py-2"
             >
               <span aria-hidden="true">←</span> Sky Map
             </button>
@@ -549,7 +549,7 @@ export default function AboutMeRealm({ onBackToMap, onNavigateRealm }) {
             <button
               type="button"
               onClick={() => onNavigateRealm?.('projects')}
-              className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-3.5 py-1.5 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:gap-2 sm:px-5 sm:py-2"
             >
               Projects Realm <span aria-hidden="true">→</span>
             </button>

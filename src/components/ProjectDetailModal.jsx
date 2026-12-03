@@ -185,7 +185,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0B1A30]/85 p-4 backdrop-blur-sm sm:p-6 lg:px-20"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0B1A30]/85 p-2 backdrop-blur-sm sm:p-6 lg:px-20"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -193,7 +193,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
       onClick={onClose}
     >
       <div
-        className="relative my-auto flex max-h-[88vh] w-full max-w-5xl flex-col"
+        className="relative my-auto flex max-h-[90dvh] w-[94vw] max-w-5xl flex-col sm:w-full"
         onClick={(event) => event.stopPropagation()}
       >
         <div
@@ -225,7 +225,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
           type="button"
           onClick={() => selectProject(prevProject)}
           aria-label="Previous project"
-          className="absolute left-2 top-1/2 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-[0_0_20px_rgba(11,26,48,0.65)] transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:-left-6 sm:h-11 sm:w-11 lg:-left-14"
+          className="absolute left-1.5 top-1/2 z-30 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-[0_0_20px_rgba(11,26,48,0.65)] transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:-left-6 sm:h-11 sm:w-11 lg:-left-14"
         >
           <svg
             viewBox="0 0 24 24"
@@ -244,7 +244,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
           type="button"
           onClick={() => selectProject(nextProject)}
           aria-label="Next project"
-          className="absolute right-2 top-1/2 z-30 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-[0_0_20px_rgba(11,26,48,0.65)] transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:-right-6 sm:h-11 sm:w-11 lg:-right-14"
+          className="absolute right-1.5 top-1/2 z-30 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#E2BA6F] bg-[#0B1A30]/95 text-[#F6E28C] shadow-[0_0_20px_rgba(11,26,48,0.65)] transition hover:scale-105 hover:border-[#F6E28C] hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:-right-6 sm:h-11 sm:w-11 lg:-right-14"
         >
           <svg
             viewBox="0 0 24 24"
@@ -264,13 +264,13 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-detail-title"
-          className="relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-md border-2 border-[#E2BA6F] bg-[#F4EFE6] p-3 text-[#132426] shadow-2xl md:p-4"
+          className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-md border-2 border-[#E2BA6F] bg-[#F4EFE6] p-3 text-[#132426] shadow-2xl md:p-4"
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="relative flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-hidden rounded-sm border border-[#E2BA6F]/80 p-4 sm:p-6">
+          <div className="relative flex min-h-0 flex-1 flex-col justify-between gap-4 overflow-hidden rounded-sm border border-[#E2BA6F]/80 p-3 sm:p-6">
             <CornerFlourish className="absolute left-3 top-3 text-[#E2BA6F]" />
             <CornerFlourish className="absolute right-3 top-3 rotate-90 text-[#E2BA6F]" />
             <CornerFlourish className="absolute bottom-3 right-3 rotate-180 text-[#E2BA6F]" />
@@ -303,7 +303,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
                     <StarPin className="absolute bottom-1 left-1 z-10" />
                     <StarPin className="absolute bottom-1 right-1 z-10" />
 
-                    <div className="relative aspect-[16/9] max-h-[46vh] w-full overflow-hidden rounded-xs border border-[#E2BA6F]/80 bg-[#0B1A30]">
+                    <div className="relative aspect-video max-h-[46vh] w-full overflow-hidden rounded-xs border border-[#E2BA6F]/80 bg-[#0B1A30]">
                       <img
                         src={activeImage}
                         alt={activeImageAlt}

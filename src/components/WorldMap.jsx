@@ -219,7 +219,7 @@ function WaypointPin({ realm, isActive, onSelect }) {
               alt=""
               aria-hidden="true"
               draggable={false}
-              className={`relative h-14 w-14 select-none object-contain transition-transform duration-300 group-hover:scale-115 sm:h-16 sm:w-16 md:h-[72px] md:w-[72px] ${
+              className={`relative h-11 w-11 select-none object-contain transition-transform duration-300 group-hover:scale-115 sm:h-16 sm:w-16 md:h-[72px] md:w-[72px] ${
                 isActive
                   ? 'drop-shadow-[0_0_16px_rgba(91,213,235,0.85)]'
                   : 'drop-shadow-[0_0_14px_rgba(246,226,140,0.65)]'
@@ -303,7 +303,7 @@ export default function WorldMap({ onReplayIntro }) {
   return (
     <div
       className={`relative w-full max-w-full overflow-x-hidden select-none bg-[#8CCDF2] ${
-        activeRealm === 'map' ? 'h-screen overflow-hidden' : 'min-h-screen'
+        activeRealm === 'map' ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'
       }`}
     >
       {activeRealm === 'map' ? (
@@ -330,7 +330,7 @@ export default function WorldMap({ onReplayIntro }) {
               shift={9}
               zIndex={10}
               image={lastIsland}
-              layerClass="top-[7%] right-[20%] w-[24vw] min-w-[220px] max-w-[360px] aspect-[7/4] pointer-events-none"
+              layerClass="top-[7%] right-[6%] w-[46vw] min-w-[170px] max-w-[360px] aspect-[7/4] pointer-events-none sm:right-[20%] sm:w-[24vw] sm:min-w-[220px]"
               imageClass="opacity-90"
               floatY={[-4, 4, 7.5]}
             />
@@ -365,7 +365,7 @@ export default function WorldMap({ onReplayIntro }) {
               shift={22}
               zIndex={30}
               image={midgroundIsland}
-              layerClass="top-[14%] left-[3%] w-[36vw] min-w-[300px] max-w-[520px] aspect-[7/4]"
+              layerClass="top-[15%] left-[2%] w-[64vw] min-w-[230px] max-w-[520px] aspect-[7/4] sm:top-[14%] sm:left-[3%] sm:w-[36vw] sm:min-w-[300px]"
               floatY={[-7, 7, 5.8]}
               realm={realmById('connect')}
               isActive={lastArrived === 'connect'}
@@ -386,7 +386,7 @@ export default function WorldMap({ onReplayIntro }) {
               shift={35}
               zIndex={40}
               image={foregroundIsland}
-              layerClass="top-[30%] right-[4%] w-[44vw] min-w-[360px] max-w-[640px] aspect-[7/4]"
+              layerClass="top-[37%] right-[2%] w-[74vw] min-w-[260px] max-w-[640px] aspect-[7/4] sm:top-[30%] sm:right-[4%] sm:w-[44vw] sm:min-w-[360px]"
               floatY={[-9, 9, 4.8]}
               realm={realmById('projects')}
               isActive={lastArrived === 'projects'}
@@ -400,7 +400,7 @@ export default function WorldMap({ onReplayIntro }) {
 
             {/* 7. Island 1 — closest, bottom-left overlook (About Me). Static, sealed to corner. */}
             <div
-              className="pointer-events-none absolute bottom-0 left-0 aspect-[7/4] w-[44vw] min-w-[340px] max-w-[620px] overflow-visible"
+              className="pointer-events-none absolute bottom-0 left-0 aspect-[7/4] w-[74vw] min-w-[260px] max-w-[620px] overflow-visible sm:w-[44vw] sm:min-w-[340px]"
               style={{ zIndex: 50 }}
             >
               <img

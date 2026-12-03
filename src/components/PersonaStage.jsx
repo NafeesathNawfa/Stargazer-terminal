@@ -3,14 +3,22 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { PERSONA_DIALOGUE } from '../data/personaDialogue'
 import personaWorking from '../assets/persona/persona-0.webp'
 import personaLookingUp from '../assets/persona/persona-1.webp'
+import personaWorkingMobile from '../assets/persona/persona-0_mobile.webp'
+import personaLookingUpMobile from '../assets/persona/persona-1_mobile.webp'
 import DialogueBox from './DialogueBox'
 
-// The stage only ever uses these two full-scene paintings:
+// The stage uses full-scene paintings on desktop and dedicated vertical
+// portraits on mobile (< 768px):
 //   persona-0 -> working at the desk on her laptop
 //   persona-1 -> looking up and talking to the viewer
-const SCENE_MAP = {
+const DESKTOP_SCENE_MAP = {
   'persona-0': personaWorking,
   'persona-1': personaLookingUp,
+}
+
+const MOBILE_SCENE_MAP = {
+  'persona-0': personaWorkingMobile,
+  'persona-1': personaLookingUpMobile,
 }
 
 const SILENT_BEAT_MS = 1100
@@ -36,9 +44,9 @@ export default function PersonaStage({ onComplete }) {
     [lineIndex],
   )
 
-  // Preload both full-scene paintings on mount so the crossfade never flashes.
+  // Preload all 4 desktop + mobile paintings on mount so transitions never flash.
   useEffect(() => {
-    Object.values(SCENE_MAP).forEach((src) => {
+    [...Object.values(DESKTOP_SCENE_MAP), ...Object.values(MOBILE_SCENE_MAP)].forEach((src) => {
       const image = new Image()
       image.src = src
     })
@@ -155,38 +163,52 @@ export default function PersonaStage({ onComplete }) {
 
   return (
     <div
-      className="fixed inset-0 w-screen h-screen overflow-hidden select-none bg-[#0B1A30]"
+      className="fixed inset-0 w-full h-[100dvh] overflow-hidden select-none bg-[#0B1A30]"
       onClick={handleAdvance}
     >
-      {/* Full-bleed game backdrop. The two paintings crossfade in place; the
-          one-way latch above guarantees we never fade back to persona-0. */}
+      {/* Full-bleed game backdrop. Mobile (< md) uses dedicated vertical portraits;
+          desktop (md+) keeps the full-scene paintings. The one-way latch above
+          guarantees we never fade back to persona-0. */}
       <AnimatePresence initial={false}>
-        <motion.img
+        <motion.div
           key={activeScene}
-          src={SCENE_MAP[activeScene]}
-          alt=""
-          draggable={false}
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={crossfadeTransition}
-          className="fixed inset-0 w-full h-full object-cover object-center pointer-events-none select-none z-10"
-        />
+          className="fixed inset-0 pointer-events-none select-none z-10"
+        >
+          <img
+            src={MOBILE_SCENE_MAP[activeScene]}
+            alt=""
+            draggable={false}
+            className="block md:hidden fixed inset-0 w-full h-[100dvh] object-cover object-top pointer-events-none select-none"
+          />
+          <img
+            src={DESKTOP_SCENE_MAP[activeScene]}
+            alt=""
+            draggable={false}
+            className="hidden md:block fixed inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+          />
+        </motion.div>
       </AnimatePresence>
 
       {/* Game dialogue box anchored near the bottom of the screen. */}
       {!line.silentBeat && (
-        <div className="fixed bottom-5 sm:bottom-7 inset-x-0 mx-auto w-[min(94vw,1040px)] z-20">
+        <div
+          className="fixed inset-x-0 mx-auto w-[92vw] max-w-[430px] md:max-w-none md:w-[min(92vw,1060px)] z-20"
+          style={{ bottom: 'var(--box-bottom)' }}
+        >
           <div className="drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)]">
             <DialogueBox text={displayedText} showTriangle={showTriangle} />
           </div>
 
-          {/* Waypoint hint: pulsing gold pin just above the painted panel on the
-              final line, shown once the typewriter finishes. */}
+          {/* Waypoint hint: pulsing gold pin just above the dialogue box on mobile
+              and just above the painted panel on desktop, once typing finishes. */}
           <AnimatePresence>
             {showWaypointHint && (
               <motion.div
-                className="absolute left-1/2 top-[52%] z-30 flex -translate-x-1/2 -translate-y-full flex-col items-center gap-1 pb-2 pointer-events-none"
+                className="absolute left-1/2 -top-2 md:top-[52%] z-30 flex -translate-x-1/2 -translate-y-full flex-col items-center gap-1 pb-2 pointer-events-none"
                 initial={reducedMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}

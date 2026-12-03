@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+html,
+body,
+#root {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+:root {
+  --box-bottom: 1.25rem;
+  --dialogue-top: 8%;
+  --dialogue-right: 8%;
+  --dialogue-bottom: 14%;
+  --dialogue-left: 8%;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --box-bottom: 1.75rem;
+    --dialogue-top: 38%;
+    --dialogue-right: 10%;
+    --dialogue-bottom: 16%;
+    --dialogue-left: 10%;
+  }
+}
+
 @font-face {
   font-family: "Klaristha";
   src: url("/fonts/Klaristha.otf") format("opentype"),

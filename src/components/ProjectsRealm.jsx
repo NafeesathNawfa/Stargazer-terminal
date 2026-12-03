@@ -45,7 +45,7 @@ function ProjectCapsule({ project, index, selected, onCardClick }) {
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut', delay: Math.min(index, 5) * 0.06 }}
-      className={`relative flex w-[260px] shrink-0 sm:w-[276px] h-[min(54vh,420px)] translate-y-0 transition-all duration-300 ${
+      className={`relative flex w-[252px] shrink-0 sm:w-[280px] h-[395px] sm:h-[430px] translate-y-0 transition-all duration-300 ${
         selected ? 'z-10 scale-[1.03] opacity-100' : 'scale-[0.96] opacity-80 hover:opacity-95'
       }`}
     >
@@ -59,7 +59,7 @@ function ProjectCapsule({ project, index, selected, onCardClick }) {
 
         {/* Outer triple-layered capsule shell - glow lives here, not on article */}
         <div
-          className={`boon-shell relative flex h-full w-full max-w-[300px] mx-auto flex-1 flex-col overflow-hidden rounded-full bg-[#0B1A30] p-2.5 transition-all duration-300 ${
+          className={`boon-shell relative flex h-full w-full max-w-[300px] mx-auto flex-1 flex-col overflow-hidden rounded-t-full rounded-b-[120px] sm:rounded-b-[130px] bg-[#0B1A30] p-2.5 transition-all duration-300 ${
             selected
               ? 'border-2 border-[#F6E28C] ring-2 ring-[#E2BA6F]/80 shadow-[0_0_42px_rgba(246,226,140,0.34),0_0_80px_rgba(226,186,111,0.16),0_18px_40px_rgba(11,26,48,0.75)]'
               : 'border border-[#E2BA6F]/45 ring-1 ring-[#E2BA6F]/25 shadow-xl'
@@ -78,14 +78,14 @@ function ProjectCapsule({ project, index, selected, onCardClick }) {
 
           {/* Overlapping center title ribbon */}
           <div
-            className={`relative z-20 -mx-5 -my-4 flex items-center justify-between gap-2 px-4 py-2.5 shadow-lg transition-colors duration-300 ${
+            className={`relative z-20 -mx-3 -my-4 flex items-center justify-between gap-2 px-3 py-2 shadow-lg transition-colors duration-300 sm:-mx-5 sm:px-4 sm:py-2.5 ${
               selected
                 ? 'border-2 border-[#E2BA6F] bg-[#F4EFE6] ring-1 ring-[#F6E28C]/70'
                 : 'border border-[#E2BA6F] bg-[#0B1A30]'
             }`}
           >
             <span
-              className={`flex-1 pl-6 text-center font-serif text-xl font-bold ${
+              className={`flex-1 pl-4 text-center font-serif text-lg font-bold sm:pl-6 sm:text-xl ${
                 selected ? 'text-[#132426]' : 'text-[#F6E28C]'
               }`}
             >
@@ -105,21 +105,21 @@ function ProjectCapsule({ project, index, selected, onCardClick }) {
             </span>
           </div>
 
-          {/* Lower badge panel — single centered pill in the widest upper-middle zone */}
+          {/* Lower badge panel — sculpted arch-shield bottom */}
           <div
-            className={`flex min-h-0 flex-1 flex-col items-center justify-start rounded-b-full bg-[#0B1A30]/90 px-6 pt-7 pb-8 text-center border sm:pt-8 ${
+            className={`flex min-h-0 flex-1 flex-col items-center justify-center rounded-b-[110px] sm:rounded-b-[120px] bg-[#0B1A30]/90 px-5 pt-6 pb-7 text-center border ${
               selected ? 'border-[#F6E28C]/75' : 'border-[#E2BA6F]/45'
             }`}
           >
             {project.featuredHighlight ? (
-              <span className="mx-auto inline-flex w-fit max-w-[185px] items-center justify-center rounded-full border-2 border-[#5BD5EB] bg-[#F6E28C] px-3.5 py-1.5 text-center text-xs font-extrabold uppercase leading-tight tracking-wide text-[#0B1A30] shadow-[0_0_20px_rgba(246,226,140,0.6)] whitespace-normal break-words sm:max-w-[205px] sm:text-[13px]">
+              <span className="inline-flex items-center justify-center text-center max-w-[195px] sm:max-w-[215px] px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold leading-snug whitespace-normal break-words uppercase tracking-wide bg-[#F6E28C] text-[#0B1A30] border-2 border-[#5BD5EB] shadow-[0_0_16px_rgba(246,226,140,0.5)]">
                 ★ {project.featuredHighlight}
               </span>
             ) : (
               <span
-                className={`mx-auto inline-flex w-fit max-w-[185px] items-center justify-center rounded-full px-3.5 py-1.5 text-center text-[11px] uppercase leading-tight tracking-[0.14em] whitespace-normal break-words transition-all duration-300 sm:max-w-[205px] ${
+                className={`inline-flex items-center justify-center text-center max-w-[195px] sm:max-w-[215px] px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold leading-snug whitespace-normal break-words uppercase tracking-[0.12em] transition-all duration-300 ${
                   selected
-                    ? 'border border-[#F4EFE6] bg-gradient-to-r from-[#F6E28C] via-[#E2BA6F] to-[#F6E28C] font-bold text-[#132426] shadow-[0_0_16px_rgba(246,226,140,0.55)]'
+                    ? 'border border-[#F4EFE6] bg-gradient-to-r from-[#F6E28C] via-[#E2BA6F] to-[#F6E28C] text-[#132426] shadow-[0_0_16px_rgba(246,226,140,0.55)]'
                     : 'border border-[#5BD5EB]/70 bg-[#132426] font-semibold text-[#5BD5EB] shadow-[0_0_12px_rgba(91,213,235,0.25)]'
                 }`}
               >
@@ -383,7 +383,7 @@ export default function ProjectsRealm({ onNavigate }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [selectedCertIndex])
 
-  const cardWidth = isDesktopCard ? 276 : 260
+  const cardWidth = isDesktopCard ? 280 : 252
   const cardGap = isDesktopCard ? 32 : 24
   const stride = cardWidth + cardGap
   const trackX = -(activeIndex * stride + cardWidth / 2)
@@ -433,7 +433,7 @@ export default function ProjectsRealm({ onNavigate }) {
   }
 
   return (
-    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[#0B1A30] select-none">
+    <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#0B1A30] select-none">
       {/* Softly blurred nocturnal artwork backdrop */}
       <img
         src={projectsBg}
@@ -463,7 +463,7 @@ export default function ProjectsRealm({ onNavigate }) {
       {/* ---------- Top: capsule project gallery ---------- */}
       <section
         ref={heroRef}
-        className="relative z-10 flex min-h-screen flex-col justify-between p-4 sm:p-6 lg:p-8"
+        className="relative z-10 flex min-h-[100dvh] flex-col justify-between p-3 sm:p-6 lg:p-8"
       >
         <RealmHeader
           activeRealm="projects"
@@ -490,7 +490,49 @@ export default function ProjectsRealm({ onNavigate }) {
         </div>
 
         {/* Flat, GPU-accelerated horizontal capsule stage */}
-        <div className="relative z-10 flex min-h-0 w-full max-w-full flex-1 items-center overflow-hidden py-6">
+        <div className="relative z-10 flex min-h-0 w-full max-w-full flex-1 items-center overflow-hidden py-4 sm:py-6">
+          <button
+            type="button"
+            onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+            disabled={activeIndex === 0}
+            aria-label="Previous project"
+            className="absolute left-2 sm:left-6 md:left-10 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#0B1A30]/92 text-[#F6E28C] border-2 border-[#E2BA6F] hover:border-[#F6E28C] hover:bg-[#132426] hover:scale-105 active:scale-95 flex items-center justify-center shadow-[0_0_20px_rgba(11,26,48,0.85)] transition cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 5 8 12l7 7" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveIndex((i) => Math.min(PROJECTS.length - 1, i + 1))}
+            disabled={activeIndex === PROJECTS.length - 1}
+            aria-label="Next project"
+            className="absolute right-2 sm:right-6 md:right-10 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#0B1A30]/92 text-[#F6E28C] border-2 border-[#E2BA6F] hover:border-[#F6E28C] hover:bg-[#132426] hover:scale-105 active:scale-95 flex items-center justify-center shadow-[0_0_20px_rgba(11,26,48,0.85)] transition cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
           <motion.div
             onPanStart={handlePanStart}
             onPan={handlePan}
@@ -498,7 +540,7 @@ export default function ProjectsRealm({ onNavigate }) {
             animate={{ x: trackX }}
             transition={{ type: 'spring', stiffness: 280, damping: 30, mass: 0.85 }}
             style={{ touchAction: 'pan-y' }}
-            className="relative left-1/2 flex flex-nowrap items-center gap-6 py-8 cursor-grab active:cursor-grabbing sm:gap-8 sm:py-10"
+            className="relative left-1/2 flex flex-nowrap items-center gap-6 py-6 cursor-grab active:cursor-grabbing sm:gap-8 sm:py-10"
           >
             {PROJECTS.map((project, index) => (
               <ProjectCapsule
@@ -513,11 +555,11 @@ export default function ProjectsRealm({ onNavigate }) {
         </div>
 
         {/* Bottom realm switchers & workshops scroll cue */}
-        <footer className="relative z-20 flex items-center justify-between gap-3">
+        <footer className="relative z-20 flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-3">
           <button
             type="button"
             onClick={() => onNavigate('map')}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-3.5 py-1.5 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:gap-2 sm:px-5 sm:py-2"
           >
             <span aria-hidden="true">←</span> Sky Map
           </button>
@@ -525,7 +567,7 @@ export default function ProjectsRealm({ onNavigate }) {
           <button
             type="button"
             onClick={scrollToWorkshops}
-            className="group inline-flex cursor-pointer flex-col items-center gap-1 font-sans text-[10px] uppercase tracking-[0.22em] text-[#E2BA6F]/85 transition-colors hover:text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C]"
+            className="order-last w-full pt-1 group inline-flex cursor-pointer flex-col items-center gap-1 font-sans text-[10px] uppercase tracking-[0.2em] text-[#E2BA6F]/85 transition-colors hover:text-[#F6E28C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6E28C] sm:order-none sm:w-auto sm:pt-0 sm:tracking-[0.22em]"
           >
             <span>↓ Scroll for Workshops &amp; Certificates</span>
             <span
@@ -537,7 +579,7 @@ export default function ProjectsRealm({ onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate('connect')}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-5 py-2 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2BA6F] bg-[#0B1A30]/90 px-3.5 py-1.5 font-sans text-xs font-medium text-[#F6E28C] shadow-md transition hover:bg-[#132426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C] sm:gap-2 sm:px-5 sm:py-2"
           >
             Connect Realm <span aria-hidden="true">→</span>
           </button>
@@ -554,7 +596,7 @@ export default function ProjectsRealm({ onNavigate }) {
         </h2>
         <div className="mx-auto h-px w-24 bg-gradient-to-r from-transparent via-[#E2BA6F] to-transparent" />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 px-4 mt-8 sm:px-0">
           {WORKSHOP_CERTIFICATES.map((certificate, index) => (
             <CertificateCard
               key={certificate.id}
