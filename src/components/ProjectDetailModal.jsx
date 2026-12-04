@@ -6,6 +6,8 @@ import compassBadgeAltImg from '../assets/designs/compass-2.jpeg'
 
 const COMPASS_BADGES = [compassBadgeImg, compassBadgeAltImg]
 
+const isVideoItem = (src) => typeof src === 'string' && /\.(mp4|webm|ogg)(\?.*)?$/i.test(src)
+
 function CornerFlourish({ className = '' }) {
   return (
     <svg viewBox="0 0 28 28" className={`h-7 w-7 ${className}`} fill="none" aria-hidden="true">
@@ -90,7 +92,8 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
   const displayTotal = projectList.length
 
   const images = project?.images?.length ? project.images : project?.previewImage ? [project.previewImage] : []
-  const activeImage = images[activeImageIdx] ?? images[0]
+  const activeMedia = images[activeImageIdx] ?? images[0]
+  const isVideo = isVideoItem(activeMedia)
   const activeImageLabel = project?.imageLabels?.[activeImageIdx] ?? null
   const activeImageAlt = activeImageLabel
     ? `${project.title} — ${activeImageLabel}`
@@ -149,21 +152,25 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
       <button
         type="button"
         onClick={showPrevImage}
-        aria-label="Previous image"
-        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F] bg-[#0B1A30]/85 text-lg text-[#F6E28C] transition-colors hover:bg-[#0B1A30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+        aria-label="Previous slide"
+        className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F] bg-[#0B1A30]/85 text-lg text-[#F6E28C] transition-colors hover:bg-[#0B1A30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
       >
         ‹
       </button>
       <button
         type="button"
         onClick={showNextImage}
-        aria-label="Next image"
-        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F] bg-[#0B1A30]/85 text-lg text-[#F6E28C] transition-colors hover:bg-[#0B1A30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
+        aria-label="Next slide"
+        className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E2BA6F] bg-[#0B1A30]/85 text-lg text-[#F6E28C] transition-colors hover:bg-[#0B1A30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6E28C]"
       >
         ›
       </button>
-      <div className="absolute bottom-3 left-3 rounded-full border border-[#E2BA6F]/70 bg-[#0B1A30]/85 px-3 py-1 font-sans text-[10px] uppercase tracking-[0.18em] text-[#F6E28C]">
-        Image {activeImageIdx + 1} of {images.length}
+      <div
+        className={`pointer-events-none absolute z-10 rounded-full border border-[#E2BA6F]/70 bg-[#0B1A30]/85 px-3 py-1 font-sans text-[10px] uppercase tracking-[0.18em] text-[#F6E28C] ${
+          isVideo ? 'right-3 top-3' : 'bottom-3 left-3'
+        }`}
+      >
+        Slide {activeImageIdx + 1} of {images.length}
       </div>
     </>
   ) : null
@@ -304,15 +311,28 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
                     <StarPin className="absolute bottom-1 right-1 z-10" />
 
                     <div className="relative aspect-video max-h-[46vh] w-full overflow-hidden rounded-xs border border-[#E2BA6F]/80 bg-[#0B1A30]">
-                      <img
-                        src={activeImage}
-                        alt={activeImageAlt}
-                        draggable={false}
-                        className="h-full w-full select-none object-contain"
-                      />
+                      {isVideo ? (
+                        <video
+                          key={activeMedia}
+                          src={activeMedia}
+                          controls
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full bg-[#0B1A30] object-contain"
+                        />
+                      ) : (
+                        <img
+                          src={activeMedia}
+                          alt={activeImageAlt}
+                          draggable={false}
+                          className="h-full w-full select-none object-contain"
+                        />
+                      )}
                       {slideLabelBadge}
                       {imageNavControls}
-                      {zoomButton}
+                      {!isVideo && zoomButton}
                     </div>
                   </div>
 
@@ -477,7 +497,7 @@ export default function ProjectDetailModal({ project, onClose, projects = PROJEC
             ×
           </button>
           <img
-            src={activeImage}
+            src={activeMedia}
             alt={activeImageLabel ? `${project.title} — ${activeImageLabel}` : `${project.title} expanded preview`}
             className="max-h-[90vh] max-w-[94vw] rounded-sm border border-[#E2BA6F] bg-[#0B1A30] object-contain shadow-2xl"
             onClick={(event) => event.stopPropagation()}

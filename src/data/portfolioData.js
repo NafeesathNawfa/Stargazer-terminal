@@ -13,17 +13,23 @@ const naturalCompare = (a, b) => a.localeCompare(b, undefined, { numeric: true, 
 const isCertificateFile = (fileName, certificateLabels) =>
   Boolean(certificateLabels[fileName]) || /certificate|cert/i.test(fileName)
 
+const isVideoFile = (fileName) => /\.(mp4|webm|ogg)$/i.test(fileName)
+
 const loadProjectMedia = (modules, certificateLabels = {}) => {
   const entries = Object.entries(modules)
     .map(([path, src]) => {
       const fileName = path.split('/').pop() ?? path
       const isCertificate = isCertificateFile(fileName, certificateLabels)
+      const isVideo = isVideoFile(fileName)
       const label = certificateLabels[fileName] ?? (isCertificate ? 'Certificate' : null)
-      return { fileName, src, isCertificate, label }
+      return { fileName, src, isCertificate, isVideo, label }
     })
     .sort((a, b) => {
       if (a.isCertificate !== b.isCertificate) {
         return a.isCertificate ? 1 : -1
+      }
+      if (a.isVideo !== b.isVideo) {
+        return a.isVideo ? 1 : -1
       }
       return naturalCompare(a.fileName, b.fileName)
     })
@@ -75,7 +81,7 @@ const TITANIUM_MEDIA = loadProjectMedia(
 )
 
 const SPIRITED_ACRES_MEDIA = loadProjectMedia(
-  import.meta.glob('../assets/Projects/Spirited-Acres/*.{png,jpg,jpeg,webp}', {
+  import.meta.glob('../assets/Projects/Spirited-Acres/*.{png,jpg,jpeg,webp,mp4}', {
     eager: true,
     import: 'default',
   }),
